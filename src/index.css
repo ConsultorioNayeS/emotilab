@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colores oficiales de EmotiLab */
+  --color-paper: #FDFBF7;
+  --color-paper-alt: #F4EFE6;
+  --color-ink: #1A1A1A;
+  --color-mint: #81E6D9;
+  --color-sun: #ECC94B;
+  --color-coral: #FC8181;
+
+  /* Tipografías */
+  --font-doodle: "Patrick Hand", cursive, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, .font-doodle {
+    font-family: var(--font-doodle);
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Fondo de hoja punteada tipo bullet journal */
+.bg-dot-paper {
+  background-color: #FDFBF7;
+  background-image: radial-gradient(#1A1A1A 0.75px, transparent 0.75px);
+  background-size: 22px 22px;
+  background-position: 0 0;
+}
+
+/* Tarjeta estilo boceto con borde grueso y sombra desplazada */
+.doodle-card {
+  background-color: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 1rem;
+  box-shadow: 4px 4px 0px #1A1A1A;
+}
+
+/* Inclinaciones sutiles tipo nota hecha a mano */
+.tilt-left {
+  transform: rotate(-1deg);
+}
+
+.tilt-right {
+  transform: rotate(1deg);
+}
