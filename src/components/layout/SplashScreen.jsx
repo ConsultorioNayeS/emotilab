@@ -7,13 +7,9 @@ import EmotiLabLogo from '../ui/EmotiLabLogo'
 export default function SplashScreen({ onFinish, onOpenSupport, onOpenSos }) {
   const { playPop } = useSensoryFeedback()
 
-  const seenBefore = (() => {
-    try { return localStorage.getItem('emotilab_seen_splash') === 'true' } catch { return false }
-  })()
-  const duration = seenBefore ? 3000 : 4500
+  const duration = 3000
 
   useEffect(() => {
-    try { localStorage.setItem('emotilab_seen_splash', 'true') } catch { /* noop */ }
     const timer = setTimeout(onFinish, duration)
     return () => clearTimeout(timer)
   }, [onFinish, duration])
