@@ -14,7 +14,7 @@ import DoodleButton from '../ui/DoodleButton'
 const PSYCHOLOGIST_WHATSAPP = '524341195460'
 const PSYCHOLOGIST_PHONE_DISPLAY = '434 119 5460'
 const CONSULTATION_MSG =
-  'Hola Psic. Nayely, vengo de la app EmotiLab y me gustaría pedir informes para agendar una sesión de acompañamiento psicológico (en línea o presencial). ¿Me compartes costo, horarios y tiempo estimado de respuesta?'
+  'Hola Psic. Nayely \u{1F44B}, vengo de la app EmotiLab y me gustaría pedir informes para agendar una sesión de acompañamiento psicológico (en línea o presencial). \u{1F33F}'
 
 function formatWhatsAppPhone(rawPhone) {
   const digits = (rawPhone || '').replace(/\D/g, '')
@@ -273,18 +273,23 @@ export default function SupportModal({ isOpen, onClose, user, storageScope = 'gu
               {/* 3. Terapia, separada de la urgencia */}
               <section className="p-4 rounded-2xl bg-sun/30 border-2 border-ink shadow-[4px_4px_0px_#1A1A1A] space-y-3">
                 <div>
-                  <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-white border border-ink">Acompañamiento psicológico · En línea o presencial</span>
-                  <h3 className="font-doodle text-2xl font-bold mt-2">Psic. Nayely M. Stamatio Contreras</h3>
-                  <p className="text-xs text-ink/85 leading-relaxed mt-1">
-                    Si el malestar se repite o interfiere con tu vida, puedes pedir informes.
-                    Pregunta costo, horarios, modalidad, confidencialidad y tiempo de respuesta;
-                    este contacto no es atención de urgencias.
+                  <div className="flex flex-wrap items-center gap-1.5 mb-1.5">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white border border-ink">
+                      Acompañamiento Psicológico
+                    </span>
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-mint border border-ink">
+                      En línea • Presencial
+                    </span>
+                  </div>
+                  <h3 className="font-doodle text-2xl font-bold leading-tight">Psic. Nayely M. Stamatio Contreras</h3>
+                  <p className="text-xs text-ink/80 leading-relaxed mt-1">
+                    ¿Sientes que la ansiedad o el agobio ya llevan varias semanas? Da el siguiente paso en terapia individual.
                   </p>
                   <p className="text-xs font-extrabold mt-1.5">WhatsApp de citas: {PSYCHOLOGIST_PHONE_DISPLAY}</p>
                 </div>
                 <a href={psychWaUrl} target="_blank" rel="noopener noreferrer" onClick={() => playPop('tap')}
-                  className="min-h-11 w-full inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-sun border-2 border-ink font-bold text-sm shadow-[3px_3px_0px_#1A1A1A]">
-                  <Calendar className="w-4 h-4" /> Pedir informes por WhatsApp
+                  className="min-h-11 w-full inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-sun border-2 border-ink font-bold text-xs sm:text-sm shadow-[3px_3px_0px_#1A1A1A]">
+                  <Calendar className="w-4 h-4" /> Agendar sesión por WhatsApp
                 </a>
               </section>
             </div>
