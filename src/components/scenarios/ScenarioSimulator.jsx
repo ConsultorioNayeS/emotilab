@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Users,
@@ -14,10 +14,13 @@ import {
   Heart,
   MessageCircle,
   BatteryCharging,
+  HeartPulse,
+  HeartHandshake,
 } from 'lucide-react'
 import { SCENARIOS } from '../../data/scenariosData'
-import { useSensoryFeedback } from '../../hooks/useSensoryFeedback'
+import { useSensoryFeedback } from '../../hooks/sensoryContext'
 import DoodleButton from '../ui/DoodleButton'
+import { loadScoped, saveScoped } from '../../utils/storage'
 
 const ICONS_MAP = {
   Users,
@@ -45,12 +48,34 @@ const OUTCOME_STYLES = {
   },
 }
 
-export default function ScenarioSimulator() {
-  const { playPop, playClick, playSuccess } = useSensoryFeedback()
-  const [activeScenario, setActiveScenario] = useState(null)
-  const [currentNodeId, setCurrentNodeId] = useState('start')
-  const [historySteps, setHistorySteps] = useState([])
-  const [completedScenarios, setCompletedScenarios] = useState([])
+export default function ScenarioSimulator({
+  storageScope = 'guest',
+  completedScenarios = [],
+  onCompletedChange,
+  onOpenSos,
+  onOpenSupport,
+}) {
+  const { playPop, playClick } = useSensoryFeedback()
+  // App remonta este componente al cambiar de identidad (key por scope),
+  // así que el progreso guardado se restaura en el estado inicial.
+  const [savedProgress] = useState(() =>
+    loadScoped(storageScope, 'scenario_progress', null, (v) =>
+      v && typeof v === 'object' ? v : null))
+  const restoredScenario = savedProgress?.scenarioId
+    ? SCENARIOS.find((sc) => sc.id === savedProgress.scenarioId)
+    : null
+  const [activeScenario, setActiveScenario] = useState(
+    restoredScenario && restoredScenario.nodes[savedProgress.nodeId] ? restoredScenario : null)
+  const [currentNodeId, setCurrentNodeId] = useState(
+    restoredScenario && restoredScenario.nodes[savedProgress.nodeId] ? savedProgress.nodeId : 'start')
+  const [historySteps, setHistorySteps] = useState(
+    restoredScenario && Array.isArray(savedProgress.history) ? savedProgress.history : [])
+
+  useEffect(() => {
+    saveScoped(storageScope, 'scenario_progress', activeScenario
+      ? { scenarioId: activeScenario.id, nodeId: currentNodeId, history: historySteps }
+      : null)
+  }, [storageScope, activeScenario, currentNodeId, historySteps])
 
   const startScenario = (scenario) => {
     playPop('tap')
@@ -61,17 +86,20 @@ export default function ScenarioSimulator() {
 
   const handleChoose = (choice) => {
     const nextNode = activeScenario.nodes[choice.nextNode]
-    if (nextNode?.isEnding) {
-      playSuccess()
-      setCompletedScenarios((prev) =>
-        prev.includes(activeScenario.id) ? prev : [...prev, activeScenario.id]
-      )
-    } else {
-      playPop('tap')
+    playPop('tap')
+    if (nextNode?.isEnding && !completedScenarios.includes(activeScenario.id)) {
+      onCompletedChange?.([...completedScenarios, activeScenario.id])
     }
 
     setHistorySteps((prev) => [...prev, currentNodeId])
     setCurrentNodeId(choice.nextNode)
+  }
+
+  const handleBackStep = () => {
+    if (historySteps.length === 0) return
+    playClick('tap')
+    setCurrentNodeId(historySteps[historySteps.length - 1])
+    setHistorySteps((prev) => prev.slice(0, -1))
   }
 
   const handleRestartScenario = () => {
@@ -93,7 +121,7 @@ export default function ScenarioSimulator() {
               Escenarios Universitarios
             </h2>
             <p className="text-sm text-ink/75 mt-1">
-              Practica tus reacciones en viñetas antes de que ocurran en la vida real.
+              Practica decisiones en viñetas. No hay una respuesta perfecta: cada camino cuida unas cosas y cuesta otras.
             </p>
           </div>
 
@@ -128,14 +156,14 @@ export default function ScenarioSimulator() {
                       <Icon className="w-5 h-5 text-ink" />
                     </div>
                     {isDone && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mint border-2 border-ink text-[10px] font-extrabold">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-mint border-2 border-ink text-[11px] font-extrabold">
                         <CheckCircle2 className="w-3 h-3" />
-                        Jugado
+                        Explorado
                       </span>
                     )}
                   </div>
 
-                  <span className="text-[11px] font-extrabold uppercase tracking-wide text-ink/60 block mb-1">
+                  <span className="text-[11px] font-extrabold uppercase tracking-wide text-ink/75 block mb-1">
                     {sc.tag}
                   </span>
                   <h3 className="font-doodle text-2xl font-bold leading-tight mb-3">
@@ -173,7 +201,7 @@ export default function ScenarioSimulator() {
             playClick('tap')
             setActiveScenario(null)
           }}
-          className="inline-flex items-center gap-1.5 text-xs font-bold underline decoration-2 cursor-pointer"
+          className="min-h-11 inline-flex items-center gap-1.5 text-xs font-bold underline decoration-2 cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Volver a todos los escenarios</span>
@@ -195,18 +223,18 @@ export default function ScenarioSimulator() {
           <div className="grid grid-cols-3 gap-2.5 mb-5">
             <div className="p-3 rounded-xl bg-white border-2 border-ink text-center">
               <Heart className="w-4 h-4 mx-auto mb-1" />
-              <span className="text-[11px] font-bold text-ink/65 block">Calma</span>
-              <span className="font-doodle text-2xl font-bold">{node.impact.calma}</span>
+              <span className="text-[11px] font-bold text-ink/75 block">Calma</span>
+              <span className="font-doodle text-xl font-bold">{Number(node.impact.calma) > 0 ? 'Se cuidó' : Number(node.impact.calma) < 0 ? 'Costó' : 'Igual'}</span>
             </div>
             <div className="p-3 rounded-xl bg-white border-2 border-ink text-center">
               <MessageCircle className="w-4 h-4 mx-auto mb-1" />
-              <span className="text-[11px] font-bold text-ink/65 block">Vínculo</span>
-              <span className="font-doodle text-2xl font-bold">{node.impact.comunicacion}</span>
+              <span className="text-[11px] font-bold text-ink/75 block">Vínculo</span>
+              <span className="font-doodle text-xl font-bold">{Number(node.impact.comunicacion) > 0 ? 'Se cuidó' : Number(node.impact.comunicacion) < 0 ? 'Costó' : 'Igual'}</span>
             </div>
             <div className="p-3 rounded-xl bg-white border-2 border-ink text-center">
               <BatteryCharging className="w-4 h-4 mx-auto mb-1" />
-              <span className="text-[11px] font-bold text-ink/65 block">Energía</span>
-              <span className="font-doodle text-2xl font-bold">{node.impact.energia}</span>
+              <span className="text-[11px] font-bold text-ink/75 block">Energía</span>
+              <span className="font-doodle text-xl font-bold">{Number(node.impact.energia) > 0 ? 'Se cuidó' : Number(node.impact.energia) < 0 ? 'Costó' : 'Igual'}</span>
             </div>
           </div>
 
@@ -215,7 +243,20 @@ export default function ScenarioSimulator() {
           </div>
         </div>
 
+        <p className="text-xs font-semibold text-ink/80">
+          Si esta historia te activó malestar, puedes pausar y pedir apoyo. No es un examen.
+        </p>
         <div className="flex flex-wrap gap-3">
+          {onOpenSos && (
+            <DoodleButton variant="coral" onClick={onOpenSos}>
+              <HeartPulse className="w-4 h-4" /><span>Abrir SOS calma</span>
+            </DoodleButton>
+          )}
+          {onOpenSupport && (
+            <DoodleButton variant="paper" onClick={onOpenSupport}>
+              <HeartHandshake className="w-4 h-4" /><span>Red de apoyo</span>
+            </DoodleButton>
+          )}
           <DoodleButton variant="sun" onClick={handleRestartScenario}>
             <RotateCcw className="w-4 h-4" />
             <span>Probar otro camino</span>
@@ -242,14 +283,20 @@ export default function ScenarioSimulator() {
             playClick('tap')
             setActiveScenario(null)
           }}
-          className="inline-flex items-center gap-1.5 text-xs font-bold underline decoration-2 cursor-pointer"
+          className="min-h-11 inline-flex items-center gap-1.5 text-xs font-bold underline decoration-2 cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Salir de esta historia</span>
         </button>
 
-        <span className="text-xs font-bold text-ink/65">
-          Paso {historySteps.length + 1}
+        <span className="inline-flex items-center gap-3">
+          {historySteps.length > 0 && (
+            <button type="button" onClick={handleBackStep}
+              className="min-h-11 inline-flex items-center text-xs font-bold underline decoration-2 cursor-pointer">
+              Paso anterior
+            </button>
+          )}
+          <span className="text-xs font-bold text-ink/75">Paso {historySteps.length + 1}</span>
         </span>
       </div>
 
@@ -258,7 +305,7 @@ export default function ScenarioSimulator() {
           <span className="px-3 py-1 rounded-full bg-sun border-2 border-ink text-xs font-extrabold">
             {node.sceneTitle}
           </span>
-          <span className="text-xs font-bold text-ink/60">{activeScenario.tag}</span>
+          <span className="text-xs font-bold text-ink/75">{activeScenario.tag}</span>
         </div>
 
         <p className="text-base sm:text-lg font-medium leading-relaxed text-ink">

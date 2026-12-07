@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { Timer, Play, Pause, RotateCcw, CheckCircle2 } from 'lucide-react'
-import { useSensoryFeedback } from '../../hooks/useSensoryFeedback'
+import { useSensoryFeedback } from '../../hooks/sensoryContext'
 import DoodleButton from '../ui/DoodleButton'
 
 const MICRO_STEPS = [
@@ -20,32 +20,27 @@ export default function MicroActionTimer({ demoMode, onComplete }) {
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds)
   const [isRunning, setIsRunning] = useState(false)
   const [isFinished, setIsFinished] = useState(false)
+  const [noTimer, setNoTimer] = useState(false)
+  const deadlineRef = useRef(null)
 
-  // Ajusta el reloj si cambias Modo Demo antes de arrancar
+  // Hora límite real: bloquear el teléfono o cambiar de app no alarga el bloque.
   useEffect(() => {
-    if (!isRunning && !isFinished) {
-      setSecondsLeft(demoMode ? 7 : 120)
-    }
-  }, [demoMode, isRunning, isFinished])
-
-  useEffect(() => {
-    if (!isRunning || isFinished) return
-
+    if (!isRunning || isFinished || noTimer) return undefined
+    deadlineRef.current = Date.now() + secondsLeft * 1000
     const timer = setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer)
-          setIsRunning(false)
-          setIsFinished(true)
-          playSuccess()
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
-
+      const remaining = Math.max(0, Math.ceil((deadlineRef.current - Date.now()) / 1000))
+      setSecondsLeft(remaining)
+      if (remaining <= 0) {
+        clearInterval(timer)
+        setIsRunning(false)
+        setIsFinished(true)
+        playSuccess()
+      }
+    }, 250)
     return () => clearInterval(timer)
-  }, [isRunning, isFinished, playSuccess])
+    // secondsLeft se captura al arrancar/pausar; no debe reiniciar el intervalo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRunning, isFinished, noTimer, playSuccess])
 
   const totalSeconds = demoMode ? 7 : 120
   const progressPercent = Math.min(((totalSeconds - secondsLeft) / totalSeconds) * 100, 100)
@@ -58,6 +53,7 @@ export default function MicroActionTimer({ demoMode, onComplete }) {
     setIsFinished(false)
     setSecondsLeft(demoMode ? 7 : 120)
   }
+  const hasStarted = isRunning || isFinished || secondsLeft < totalSeconds
 
   return (
     <div className="space-y-5">
@@ -70,7 +66,8 @@ export default function MicroActionTimer({ demoMode, onComplete }) {
             <button
               key={task}
               type="button"
-              disabled={isRunning}
+              disabled={hasStarted}
+              aria-pressed={chosenTask === task}
               onClick={() => {
                 playPop('tap')
                 setChosenTask(task)
@@ -94,9 +91,13 @@ export default function MicroActionTimer({ demoMode, onComplete }) {
           <span>{demoMode ? 'Micro-bloque Demo (7s)' : 'Micro-bloque de 2 minutos'}</span>
         </div>
 
-        <div className="font-doodle text-6xl font-bold tracking-wider my-2">
-          {mins}:{secs}
-        </div>
+        {noTimer ? (
+          <div className="font-doodle text-4xl font-bold my-4">Sin reloj, a tu ritmo</div>
+        ) : (
+          <div className="font-doodle text-6xl font-bold tracking-wider my-2" aria-label={`Quedan ${mins} minutos y ${secs} segundos`}>
+            {mins}:{secs}
+          </div>
+        )}
 
         <p className="text-xs font-semibold text-ink/80 mb-4 px-2">
           Meta actual: <span className="underline decoration-2">{chosenTask}</span>
@@ -112,16 +113,24 @@ export default function MicroActionTimer({ demoMode, onComplete }) {
         </div>
       </div>
 
+      <label className="flex items-center justify-center gap-2 text-xs font-bold cursor-pointer">
+        <input type="checkbox" checked={noTimer} disabled={hasStarted}
+          onChange={(e) => setNoTimer(e.target.checked)} className="w-4 h-4" />
+        <span>Hacerlo sin temporizador</span>
+      </label>
+
       {/* Controles */}
       <div className="flex flex-wrap items-center justify-center gap-3">
-        {!isFinished && (
-          <DoodleButton
-            variant={isRunning ? 'paper' : 'sun'}
-            size="lg"
-            onClick={() => setIsRunning((prev) => !prev)}
-          >
+        {!isFinished && !noTimer && (
+          <DoodleButton variant={isRunning ? 'paper' : 'sun'} size="lg"
+            onClick={() => setIsRunning((prev) => !prev)}>
             {isRunning ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-ink" />}
-            <span>{isRunning ? 'Pausar' : 'Arrancar ahora'}</span>
+            <span>{isRunning ? 'Pausar' : secondsLeft < totalSeconds ? 'Continuar' : 'Arrancar ahora'}</span>
+          </DoodleButton>
+        )}
+        {noTimer && !isFinished && (
+          <DoodleButton variant="mint" size="lg" onClick={() => { setIsFinished(true); playSuccess() }}>
+            <CheckCircle2 className="w-4 h-4" /><span>Ya di el primer paso</span>
           </DoodleButton>
         )}
 
@@ -136,13 +145,10 @@ export default function MicroActionTimer({ demoMode, onComplete }) {
           <DoodleButton
             variant="mint"
             size={isFinished ? 'lg' : 'md'}
-            onClick={() => {
-              if (!isFinished) playSuccess()
-              onComplete()
-            }}
+            onClick={() => onComplete({ completed: isFinished })}
           >
             <CheckCircle2 className="w-4 h-4" />
-            <span>{isFinished ? '¡Primer paso logrado!' : 'Ya empecé, continuar'}</span>
+            <span>{isFinished ? 'Registrar cómo estoy' : 'Ya empecé, continuar'}</span>
           </DoodleButton>
         )}
       </div>

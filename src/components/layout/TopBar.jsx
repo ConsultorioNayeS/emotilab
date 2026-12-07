@@ -1,6 +1,6 @@
-import { Zap, LogIn, LogOut, User, Cloud } from 'lucide-react'
+import { Zap, LogIn, LogOut, User, Cloud, HeartHandshake } from 'lucide-react'
 import { motion } from 'framer-motion'
-import { useSensoryFeedback } from '../../hooks/useSensoryFeedback'
+import { useSensoryFeedback } from '../../hooks/sensoryContext'
 import SensoryToggle from '../ui/SensoryToggle'
 import EmotiLabLogo from '../ui/EmotiLabLogo'
 
@@ -10,6 +10,8 @@ export default function TopBar({
   user,
   onOpenAuth,
   onSignOut,
+  onOpenSupport,
+  syncStatus = 'local',
 }) {
   const { playPop, playClick } = useSensoryFeedback()
 
@@ -38,8 +40,16 @@ export default function TopBar({
           </div>
         </div>
 
-        {/* Controles: Cuenta + Modo Demo + Audio */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <motion.button
+            type="button"
+            onClick={() => { playPop('tap'); onOpenSupport?.() }}
+            whileTap={{ x: 2, y: 2 }}
+            className="min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl border-2 border-ink bg-coral text-xs font-extrabold cursor-pointer shadow-[2px_2px_0px_#1A1A1A] active:shadow-none"
+          >
+            <HeartHandshake className="w-4 h-4" />
+            <span>Ayuda urgente</span>
+          </motion.button>
           {user ? (
             <div className="inline-flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded-xl bg-white border-2 border-ink shadow-[2px_2px_0px_#1A1A1A] text-xs font-bold">
               <User className="w-3.5 h-3.5 text-ink" />
@@ -52,9 +62,9 @@ export default function TopBar({
                 }}
                 title="Cerrar sesión"
                 aria-label="Cerrar sesión"
-                className="p-1 rounded-lg hover:bg-paper-alt cursor-pointer"
+                className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-lg hover:bg-paper-alt cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-4 h-4" />
               </button>
             </div>
           ) : onOpenAuth ? (
@@ -67,16 +77,16 @@ export default function TopBar({
               whileTap={{ x: 2, y: 2 }}
               title="Opcional: sincronizar con correo entre dispositivos"
               className="
-                inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-ink
+                min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl border-2 border-ink
                 bg-white hover:bg-paper-alt text-xs font-bold cursor-pointer select-none
                 shadow-[2px_2px_0px_#1A1A1A] active:shadow-none
               "
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>Sincronizar</span>
+              <span>{syncStatus === 'error' ? 'Reintentar sync' : 'Sincronizar'}</span>
             </motion.button>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-dashed border-ink bg-white text-xs font-bold">
+            <span className="min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl border-2 border-dashed border-ink bg-white text-xs font-bold">
               <Cloud className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Solo en este dispositivo</span>
               <span className="sm:hidden">Local</span>
@@ -90,9 +100,10 @@ export default function TopBar({
               onToggleDemo()
             }}
             whileTap={{ x: 2, y: 2 }}
-            title="Acelera los ejercicios a 5-8 segundos para exponer en clase"
+            aria-pressed={demoMode}
+            title="Acelera los ejercicios a 5-8 segundos para exponer en clase. Las demos no se guardan en la bitácora."
             className={`
-              inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-ink
+              min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl border-2 border-ink
               text-xs font-bold cursor-pointer select-none transition-colors
               shadow-[2px_2px_0px_#1A1A1A] active:shadow-none
               ${demoMode ? 'bg-sun text-ink' : 'bg-white text-ink/80 hover:bg-paper-alt'}

@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { Eye, Hand, Ear, Sparkles, Heart, Check, ArrowRight } from 'lucide-react'
-import { useSensoryFeedback } from '../../hooks/useSensoryFeedback'
+import { useSensoryFeedback } from '../../hooks/sensoryContext'
 import DoodleButton from '../ui/DoodleButton'
 
 const STEPS = [
   {
     count: 5,
-    title: '5 cosas que puedes VER',
-    prompt: 'Mira alrededor y toca una burbuja por cada objeto que identifiques (ej. tu mochila, una lámpara, el techo).',
+    title: '5 cosas que puedes notar con la vista',
+    prompt: 'Si te sirve usar la vista, mira alrededor y toca una burbuja por cada objeto. Si no, salta este paso.',
     icon: Eye,
   },
   {
@@ -20,7 +20,7 @@ const STEPS = [
   {
     count: 3,
     title: '3 sonidos que puedes ESCUCHAR',
-    prompt: 'Pon atención a sonidos cercanos o lejanos (ej. el aire, pasos, voces, tu respiración).',
+    prompt: 'Si te sirve usar el oído, nota sonidos cercanos o lejanos. También puedes notar vibraciones o saltar el paso.',
     icon: Ear,
   },
   {
@@ -31,8 +31,8 @@ const STEPS = [
   },
   {
     count: 1,
-    title: '1 cosa real y segura de este momento',
-    prompt: 'Reconoce algo cierto hoy: "Estoy aquí, estoy a salvo y puedo ir paso a paso."',
+    title: '1 cosa cierta de este momento',
+    prompt: 'Reconoce algo cierto ahora, sin forzarte a sentir calma: por ejemplo, "estoy en este lugar y puedo pedir apoyo si lo necesito".',
     icon: Heart,
   },
 ]
@@ -41,6 +41,7 @@ export default function Grounding54321({ demoMode, onComplete }) {
   const { playPop, playSuccess } = useSensoryFeedback()
   const [stepIdx, setStepIdx] = useState(0)
   const [tappedItems, setTappedItems] = useState([])
+  const [skipped, setSkipped] = useState(0)
 
   const step = STEPS[stepIdx]
   const Icon = step.icon
@@ -56,15 +57,19 @@ export default function Grounding54321({ demoMode, onComplete }) {
     )
   }
 
-  const handleNext = () => {
+  const advance = (wasSkipped) => {
+    const totalSkipped = skipped + (wasSkipped ? 1 : 0)
     if (stepIdx + 1 < STEPS.length) {
+      setSkipped(totalSkipped)
       setStepIdx((prev) => prev + 1)
       setTappedItems([])
     } else {
-      playSuccess()
-      onComplete()
+      if (totalSkipped === 0) playSuccess()
+      onComplete({ completed: totalSkipped === 0 })
     }
   }
+  const handleNext = () => advance(false)
+  const handleSkip = () => advance(true)
 
   return (
     <div className="space-y-5">
@@ -96,7 +101,7 @@ export default function Grounding54321({ demoMode, onComplete }) {
             <Icon className="w-5 h-5 text-ink" />
           </div>
           <div>
-            <span className="text-[11px] font-extrabold uppercase tracking-wide text-ink/60">
+            <span className="text-[11px] font-extrabold uppercase tracking-wide text-ink/75">
               Paso {stepIdx + 1} de 5 {demoMode ? '• Express' : ''}
             </span>
             <h3 className="font-doodle text-2xl font-bold leading-none">
@@ -118,6 +123,8 @@ export default function Grounding54321({ demoMode, onComplete }) {
                 key={idx}
                 type="button"
                 onClick={() => handleToggleBubble(idx)}
+                aria-pressed={checked}
+                aria-label={`Elemento ${idx + 1} de ${requiredTaps}${checked ? ', marcado' : ''}`}
                 whileTap={{ scale: 0.9 }}
                 className={`
                   w-12 h-12 rounded-2xl border-2 border-ink font-doodle text-xl font-bold
@@ -132,14 +139,17 @@ export default function Grounding54321({ demoMode, onComplete }) {
           })}
         </div>
 
-        <p className="text-center text-xs font-semibold text-ink/65 mt-3">
+        <p className="text-center text-xs font-semibold text-ink/75 mt-3">
           {allChecked
             ? '¡Listo! Avancemos al siguiente sentido.'
             : `Toca ${requiredTaps === 1 ? 'la burbuja' : `las ${requiredTaps} burbujas`} conforme lo notes.`}
         </p>
       </motion.div>
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-between gap-2">
+        <DoodleButton variant="paper" onClick={handleSkip}>
+          <span>Saltar este paso</span>
+        </DoodleButton>
         <DoodleButton
           variant={allChecked ? 'mint' : 'paper'}
           disabled={!allChecked}

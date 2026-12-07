@@ -76,7 +76,7 @@ export const SCENARIOS = [
         badge: 'Desgaste alto',
         title: 'El pleito consumió más energía que el trabajo',
         summary:
-          'Entregaron a las carreras y la relación del equipo quedó rota para el resto del semestre.',
+          'Entregaron a las carreras y la relación del equipo quedó tensa; repararla después puede costar más.',
         takeaway:
           'Cuando respondemos desde el pico de enojo, el otro se defiende y se pierde el foco en la solución.',
         impact: { calma: '-3', comunicacion: '-2', energia: '-2' },
@@ -117,7 +117,7 @@ export const SCENARIOS = [
       end_optimal: {
         isEnding: true,
         outcomeType: 'optimal',
-        badge: 'Regulación Óptima',
+        badge: 'Un camino que cuidó varias cosas',
         title: 'Asertividad + Límite Sano',
         summary:
           'Comunicaste la urgencia con respeto y pusiste una hora límite clara. Todos colaboraron sin drama.',
@@ -218,12 +218,12 @@ export const SCENARIOS = [
       end_optimal: {
         isEnding: true,
         outcomeType: 'optimal',
-        badge: 'Regulación Óptima',
+        badge: 'Un camino que cuidó varias cosas',
         title: 'Presencia serena y auténtica',
         summary:
           'Controlaste tu cuerpo al inicio y manejaste la pregunta con honestidad profesional. El grupo conectó contigo.',
         takeaway:
-          'La calma corporal desbloquea tu memoria mucho mejor que forzarte a recordar todo.',
+          'Darle una pausa al cuerpo puede ayudarte a recuperar el hilo mejor que forzarte a recordar todo de golpe.',
         impact: { calma: '+3', comunicacion: '+3', energia: '+2' },
       },
     },
@@ -270,7 +270,7 @@ export const SCENARIOS = [
       momentum_gain: {
         sceneTitle: 'Viñeta 2 • Ya arrancaste',
         story:
-          'Esos 2 minutos rompieron el hielo: ya tienes el esquema listo y la ansiedad bajó a la mitad.',
+          'Esos 2 minutos rompieron el hielo: ya tienes un esquema inicial y la tarea se siente un poco más abordable.',
         thoughtBubble: '“Oye, ya no se ve tan monstruoso.”',
         choices: [
           {
@@ -289,9 +289,9 @@ export const SCENARIOS = [
         badge: 'Agotamiento',
         title: 'Desvelo improductivo',
         summary:
-          'Retuviste muy poco por el cansancio y el lunes rendiste a la mitad en tu primer examen.',
+          'El cansancio te dejó con poca claridad y el lunes el examen se sintió mucho más pesado.',
         takeaway:
-          'Tu cerebro consolida lo que estudias mientras duermes; desvelarte borra tu claridad.',
+          'Dormir ayuda a consolidar lo estudiado; desvelarte suele cobrar factura en claridad y energía.',
         impact: { calma: '-2', comunicacion: '0', energia: '-3' },
       },
       end_recovered: {
@@ -319,7 +319,7 @@ export const SCENARIOS = [
       end_optimal: {
         isEnding: true,
         outcomeType: 'optimal',
-        badge: 'Regulación Óptima',
+        badge: 'Un camino que cuidó varias cosas',
         title: 'Micro-pasos + Ritmo Sostenible',
         summary:
           'Rompiste la parálisis en 2 minutos y avanzaste por bloques sin quemarte. Llegas descansado a la semana.',
@@ -420,7 +420,7 @@ export const SCENARIOS = [
       end_optimal: {
         isEnding: true,
         outcomeType: 'optimal',
-        badge: 'Regulación Óptima',
+        badge: 'Un camino que cuidó varias cosas',
         title: 'Mentalidad de crecimiento en acción',
         summary:
           'Regulaste la frustración inicial, leíste la rúbrica con cabeza fría y pediste asesoría puntual.',
@@ -491,7 +491,7 @@ export const SCENARIOS = [
         badge: 'Ciclo de evitación',
         title: 'Evitar calma hoy, pero multiplica el miedo mañana',
         summary:
-          'Cancelar la cita alivió 10 minutos, pero la ansiedad creció al doble la semana siguiente.',
+          'Cancelar la cita alivió un momento, pero la preocupación puede volver más fuerte la semana siguiente.',
         takeaway:
           'La procrastinación rara vez es flojera; casi siempre es miedo a no hacerlo perfecto.',
         impact: { calma: '-3', comunicacion: '-2', energia: '-1' },
@@ -504,7 +504,7 @@ export const SCENARIOS = [
         summary:
           'Tu asesor agradeció ver dudas reales y te ayudó a ordenar los siguientes pasos.',
         takeaway:
-          'Los asesores prefieren revisar un esquema incompleto a recibir silencio total.',
+          'Muchas personas asesoras pueden orientar mejor con un esquema incompleto que sin ninguna señal.',
         impact: { calma: '+2', comunicacion: '+2', energia: '+1' },
       },
       end_balanced: {
@@ -521,7 +521,7 @@ export const SCENARIOS = [
       end_optimal: {
         isEnding: true,
         outcomeType: 'optimal',
-        badge: 'Regulación Óptima',
+        badge: 'Un camino que cuidó varias cosas',
         title: 'Constancia ligera vence al perfeccionismo',
         summary:
           'Soltaste la presión de hacerlo perfecto a la primera y convertiste un monstruo en bloques de 20 minutos.',

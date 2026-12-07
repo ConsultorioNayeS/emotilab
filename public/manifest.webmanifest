@@ -33,5 +33,12 @@
   "scope": "./",
   "short_name": "EmotiLab",
   "start_url": "./",
-  "theme_color": "#81E6D9"
+  "theme_color": "#81E6D9",
+  "id": "./",
+  "lang": "es-MX",
+  "categories": [
+    "education",
+    "health",
+    "lifestyle"
+  ]
 }

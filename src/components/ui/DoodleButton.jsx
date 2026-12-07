@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { useSensoryFeedback } from '../../hooks/useSensoryFeedback'
+import { useSensoryFeedback } from '../../hooks/sensoryContext'
 
 const VARIANT_CLASSES = {
   paper: 'bg-white text-ink hover:bg-paper-alt',
@@ -10,7 +10,7 @@ const VARIANT_CLASSES = {
 }
 
 const SIZE_CLASSES = {
-  sm: 'px-3 py-1.5 text-xs rounded-xl shadow-[2px_2px_0px_#1A1A1A] active:shadow-[0px_0px_0px_#1A1A1A]',
+  sm: 'min-h-11 px-3 py-1.5 text-xs rounded-xl shadow-[2px_2px_0px_#1A1A1A] active:shadow-[0px_0px_0px_#1A1A1A]',
   md: 'px-4 py-2.5 text-sm rounded-xl shadow-[4px_4px_0px_#1A1A1A] active:shadow-[1px_1px_0px_#1A1A1A]',
   lg: 'px-6 py-3.5 text-base rounded-2xl shadow-[4px_4px_0px_#1A1A1A] active:shadow-[1px_1px_0px_#1A1A1A]',
 }
@@ -27,6 +27,8 @@ export default function DoodleButton({
   type = 'button',
   className = '',
   ariaLabel,
+  ariaPressed,
+  ariaCurrent,
 }) {
   const { playClick, playPop } = useSensoryFeedback()
 
@@ -43,6 +45,8 @@ export default function DoodleButton({
     <motion.button
       type={type}
       aria-label={ariaLabel}
+      aria-pressed={ariaPressed}
+      aria-current={ariaCurrent}
       disabled={disabled}
       onClick={handleClick}
       initial={false}

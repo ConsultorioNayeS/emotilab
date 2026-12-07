@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Play, RotateCcw, CheckCircle2 } from 'lucide-react'
-import { useSensoryFeedback } from '../../hooks/useSensoryFeedback'
+import { Play, Pause, RotateCcw, CheckCircle2 } from 'lucide-react'
+import { useSensoryFeedback } from '../../hooks/sensoryContext'
 import DoodleButton from '../ui/DoodleButton'
 
 const PHASES = [
@@ -11,25 +11,28 @@ const PHASES = [
   { key: 'hold2', label: 'Pausa', audioKey: 'hold', scale: 0.9, hint: 'Descansa antes de empezar de nuevo' },
 ]
 
+function getPhaseDurationMs(phaseKey, demoMode) {
+  if (demoMode) {
+    return phaseKey === 'inhale' || phaseKey === 'exhale' ? 2000 : 1000
+  }
+  return 4000
+}
+
 export default function BoxBreathing({ demoMode, onComplete }) {
   const { playBreath, stopBreath, playSuccess } = useSensoryFeedback()
 
+  const [noHold, setNoHold] = useState(false)
+  const phases = noHold ? PHASES.filter((phase) => phase.key === 'inhale' || phase.key === 'exhale') : PHASES
   const totalCycles = demoMode ? 1 : 2
-  const totalSteps = totalCycles * 4
+  const totalSteps = totalCycles * phases.length
 
   const [isRunning, setIsRunning] = useState(false)
+  const [isPaused, setIsPaused] = useState(false)
   const [stepIndex, setStepIndex] = useState(0)
   const [phaseProgress, setPhaseProgress] = useState(0)
   const [isFinished, setIsFinished] = useState(false)
 
-  const currentPhase = PHASES[stepIndex % 4]
-
-  const getPhaseDurationMs = (phaseKey) => {
-    if (demoMode) {
-      return phaseKey === 'inhale' || phaseKey === 'exhale' ? 2000 : 1000
-    }
-    return 4000
-  }
+  const currentPhase = phases[stepIndex % phases.length]
 
   // Limpia cualquier respiración si cierras el modal a mitad del ejercicio
   useEffect(() => {
@@ -38,16 +41,16 @@ export default function BoxBreathing({ demoMode, onComplete }) {
 
   // Dispara el sonido exactamente por lo que dura esta fase hasta el cambio de estado
   useEffect(() => {
-    if (!isRunning || isFinished) return
-    const durationMs = getPhaseDurationMs(currentPhase.key)
+    if (!isRunning || isPaused || isFinished) return
+    const durationMs = getPhaseDurationMs(currentPhase.key, demoMode)
     playBreath(currentPhase.audioKey, durationMs)
-  }, [isRunning, stepIndex, isFinished, demoMode, currentPhase.key, currentPhase.audioKey, playBreath])
+  }, [isRunning, isPaused, stepIndex, isFinished, demoMode, currentPhase.key, currentPhase.audioKey, playBreath])
 
   // Temporizador suave para el llenado progresivo de menta
   useEffect(() => {
-    if (!isRunning || isFinished) return
+    if (!isRunning || isPaused || isFinished) return
 
-    const durationMs = getPhaseDurationMs(currentPhase.key)
+    const durationMs = getPhaseDurationMs(currentPhase.key, demoMode)
     const startTime = Date.now()
 
     const interval = setInterval(() => {
@@ -69,7 +72,7 @@ export default function BoxBreathing({ demoMode, onComplete }) {
     }, 50)
 
     return () => clearInterval(interval)
-  }, [isRunning, stepIndex, isFinished, demoMode, totalSteps, currentPhase.key, playSuccess])
+  }, [isRunning, isPaused, stepIndex, isFinished, demoMode, totalSteps, currentPhase.key, playSuccess])
 
   const overallProgress = isFinished
     ? 100
@@ -77,12 +80,13 @@ export default function BoxBreathing({ demoMode, onComplete }) {
 
   const phaseSecondsLeft = Math.max(
     1,
-    Math.ceil(((1 - phaseProgress) * getPhaseDurationMs(currentPhase.key)) / 1000)
+    Math.ceil(((1 - phaseProgress) * getPhaseDurationMs(currentPhase.key, demoMode)) / 1000)
   )
 
   const handleReset = () => {
     stopBreath()
     setIsRunning(false)
+    setIsPaused(false)
     setIsFinished(false)
     setStepIndex(0)
     setPhaseProgress(0)
@@ -94,7 +98,7 @@ export default function BoxBreathing({ demoMode, onComplete }) {
       <div className="relative py-4 flex items-center justify-center">
         <motion.div
           animate={{
-            scale: isRunning && !isFinished ? currentPhase.scale : 1,
+            scale: isRunning && !isPaused && !isFinished ? currentPhase.scale : 1,
           }}
           transition={{ duration: demoMode ? 0.9 : 1.8, ease: 'easeInOut' }}
           className="
@@ -130,7 +134,7 @@ export default function BoxBreathing({ demoMode, onComplete }) {
                   {phaseSecondsLeft}s
                 </span>
                 <span className="text-[11px] font-bold text-ink/70 mt-1">
-                  Ciclo {Math.floor(stepIndex / 4) + 1} de {totalCycles}
+                  Ciclo {Math.floor(stepIndex / phases.length) + 1} de {totalCycles}
                 </span>
               </>
             ) : (
@@ -139,7 +143,7 @@ export default function BoxBreathing({ demoMode, onComplete }) {
                   Listo para respirar
                 </span>
                 <span className="text-xs font-semibold text-ink/70 mt-1">
-                  {demoMode ? 'Modo Demo (~6 seg)' : '2 ciclos calmantes'}
+                  {demoMode ? 'Modo Demo breve' : '2 ciclos, a tu ritmo'}
                 </span>
               </>
             )}
@@ -150,10 +154,19 @@ export default function BoxBreathing({ demoMode, onComplete }) {
       {/* Indicación amigable */}
       <p className="text-sm font-medium text-ink/80 min-h-[20px]">
         {isFinished
-          ? 'Tu pulso empieza a estabilizarse. Buen trabajo.'
+          ? 'Terminaste el ejercicio. Nota cómo te sientes, sin exigir un resultado.'
           : isRunning
             ? currentPhase.hint
-            : 'Sigue el círculo con tu respiración sin apresurarte.'}
+            : 'Sigue el círculo si te sirve. Detente si sientes mareo, dolor o más incomodidad.'}
+      </p>
+
+      <label className="flex items-center gap-2 text-xs font-bold cursor-pointer">
+        <input type="checkbox" checked={noHold} disabled={isRunning && !isPaused}
+          onChange={(e) => { handleReset(); setNoHold(e.target.checked) }} className="w-4 h-4" />
+        <span>Sin retenciones (solo inhalar y exhalar)</span>
+      </label>
+      <p className="text-[11px] font-semibold text-ink/75 max-w-sm">
+        Respirar así puede ayudar a algunas personas; si no te sirve o te incomoda, pausa o elige otro ejercicio.
       </p>
 
       {/* Botones de control */}
@@ -171,10 +184,19 @@ export default function BoxBreathing({ demoMode, onComplete }) {
         )}
 
         {isRunning && (
-          <DoodleButton variant="paper" onClick={handleReset}>
-            <RotateCcw className="w-4 h-4" />
-            <span>Reiniciar</span>
-          </DoodleButton>
+          <>
+            <DoodleButton variant="sun" soundType="none" onClick={() => {
+              if (isPaused) setIsPaused(false)
+              else { stopBreath(); setIsPaused(true) }
+            }}>
+              {isPaused ? <Play className="w-4 h-4 fill-ink" /> : <Pause className="w-4 h-4" />}
+              <span>{isPaused ? 'Continuar' : 'Pausar'}</span>
+            </DoodleButton>
+            <DoodleButton variant="paper" onClick={handleReset}>
+              <RotateCcw className="w-4 h-4" />
+              <span>Reiniciar</span>
+            </DoodleButton>
+          </>
         )}
 
         {(isFinished || isRunning) && (
@@ -183,12 +205,11 @@ export default function BoxBreathing({ demoMode, onComplete }) {
             size={isFinished ? 'lg' : 'md'}
             onClick={() => {
               stopBreath()
-              if (!isFinished) playSuccess()
-              onComplete()
+              onComplete({ completed: isFinished })
             }}
           >
             <CheckCircle2 className="w-4 h-4" />
-            <span>{isFinished ? 'Continuar y medir alivio' : 'Ya me siento mejor'}</span>
+            <span>{isFinished ? 'Continuar y registrar cómo estoy' : 'Detener y registrar cómo estoy'}</span>
           </DoodleButton>
         )}
       </div>

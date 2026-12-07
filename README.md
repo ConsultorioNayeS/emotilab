@@ -1,106 +1,92 @@
 # EmotiLab — Regulación Emocional Universitaria
 
-Herramienta psicoeducativa para estudiantes: calma inmediata ante la
-ansiedad (SOS), entrenamiento preventivo con viñetas universitarias y
-bitácora visual de progreso.
+Herramienta psicoeducativa para estudiantes: pausas guiadas ante la
+ansiedad académica (SOS), entrenamiento preventivo con viñetas
+universitarias, bitácora visual y red de apoyo.
 
 Creado por **Psic. Nayely M. Stamatio Contreras**.
 
-> No sustituye acompañamiento profesional. En crisis, usa la Red de
-> Apoyo dentro de la app.
+> No sustituye acompañamiento profesional ni atención de urgencia.
+> El botón **Ayuda urgente** lleva directo a la Línea de la Vida
+> (800 911 2000, México) y a la red de apoyo.
 
 ## Qué hace
 
-- **Auxilio SOS**: Respiración Box, Anclaje 5-4-3-2-1, Sin Catastrofismo
-  y Micro-Acción de 2 min, con medición antes/después.
-- **Viñetas Preventivas**: 5 escenarios universitarios (equipo,
-  exposiciones, notas bajas, tesis).
-- **Bitácora de Bolsillo**: pausas SOS, alivio promedio, termómetro
-  diario con racha y últimos 7 días.
-- **Red de Apoyo**: contacto de confianza por WhatsApp y agendar
-  terapia con la psicóloga.
-- **Modo Demo**: acelera los ejercicios a 5-8 segundos para exponer
-  en clase.
+- **Auxilio SOS**: respiración guiada (con pausa y opción sin
+  retenciones), anclaje 5-4-3-2-1 con pasos saltables, revisión de
+  pensamientos sin invalidarlos y micro-acción con o sin temporizador.
+  La ansiedad se registra antes/después **sin valores preseleccionados**.
+- **Viñetas Preventivas**: 5 escenarios universitarios sin respuesta
+  perfecta; el progreso se guarda en el dispositivo.
+- **Bitácora de Bolsillo**: pausas con fecha completa, cambio registrado
+  por la persona, termómetro diario y últimos 7 días, sin gamificar el
+  malestar.
+- **Red de Apoyo**: urgencia primero, contacto de confianza con mensajes
+  listos para WhatsApp y terapia separada de la emergencia.
+- **Modo Demo**: acelera ejercicios para exponer en clase; las demos no
+  se guardan ni cuentan en estadísticas.
+- **Accesibilidad**: modales con foco/Escape, estados anunciados,
+  objetivos táctiles de 44px y sonido/vibración/movimiento por separado.
 
 ## Acceso: sin Google, sin bloqueo
 
-Desde la v23 la app **entra directo**. No hay pantalla de login
-obligatoria ni inicio con Google.
+La app **entra directo**. No hay login obligatorio ni inicio con Google.
 
-Todo se guarda por defecto **en este dispositivo** (`localStorage`):
-bitácora (`emotilab_logs`), termómetro (`emotilab_moods`) y contacto
-de confianza (`emotilab_trusted_contact`).
+Los datos locales están **separados por identidad**: el espacio invitado
+y cada cuenta tienen claves distintas, así cerrar sesión no deja visible
+la bitácora de otra persona en un dispositivo compartido. Si hay datos
+sin cuenta y luego inicias sesión, la app pregunta antes de mezclarlos.
 
-La cuenta con correo es **opcional** y solo sirve para sincronizar
-entre dispositivos cuando Supabase está configurado (ver abajo).
-Si Supabase no está configurado, el botón de sincronizar ni siquiera
-aparece.
+La cuenta con correo es **opcional** y solo sincroniza bitácora y
+termómetro cuando Supabase está configurado y probado (ver
+[`SUPABASE.md`](SUPABASE.md)). El contacto de confianza solo se sube si
+la persona marca expresamente la casilla.
 
-### Respaldo
+### Respaldo y borrado
 
-En **Bitácora → Exportar respaldo** se descarga un JSON
-(`emotilab-respaldo-AAAA-MM-DD.json`) con la bitácora y el
-termómetro. En **Importar respaldo** se restaura sin duplicar
-pausas. Haz un respaldo antes de borrar caché o cambiar de móvil.
+En **Bitácora** puedes exportar/importar un respaldo JSON validado
+(formato v2: bitácora, termómetro, escenarios y preferencias; sin
+contacto de confianza ni contraseña). El archivo contiene historial
+emocional legible: guárdalo en un lugar privado.
+
+También puedes borrar solo la bitácora, todos los datos de este
+dispositivo y, con cuenta, los datos sincronizados o la cuenta completa.
 
 ## Desarrollo
 
+Requiere Node 22 o superior (ver `.nvmrc`).
+
 ```bash
-npm install
+npm ci
 npm run dev
+npm run lint
+npm test
+npm run build
 ```
 
 ## Build y despliegue (GitHub Pages)
 
-```bash
-npm run build
-npm run deploy
-```
-
 La app se publica en `https://consultorionayes.github.io/emotilab/`
-(`base: '/emotilab/'` en `vite.config.js`).
-
-### Supabase (opcional)
-
-Copia `.env.example` a `.env.local` y pon tus llaves:
-
-```bash
-cp .env.example .env.local
-```
-
-```env
-VITE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
-VITE_SUPABASE_ANON_KEY=TU-LLAVE-ANONIMA
-```
-
-- Las variables de Vite se incrustan **al compilar**: en GitHub Pages
-  hay que ponerlas como secretos del repositorio y pasarlas al build
-  (ver `DESPLIEGUE.md`); un `.env.local` local nunca se publica.
-- No se necesita ningún proveedor de Google en Supabase.
-- Sin estas llaves la app funciona igual, solo en local.
+(`base: '/emotilab/'`). El workflow de GitHub Actions instala con
+`npm ci`, ejecuta lint y pruebas, compila y publica. Ver
+[`DESPLIEGUE.md`](DESPLIEGUE.md).
 
 ## PWA
 
-La app es instalable: tiene `manifest.webmanifest`, iconos PNG
-192/512 y un service worker (`public/sw.js`, caché `emotilab-v23`)
-que permite abrirla sin conexión después de la primera visita.
-Al cambiar la versión del caché, la vieja se borra sola.
-
-## Scripts
-
-| Comando | Para qué |
-| --- | --- |
-| `npm run dev` | Desarrollo local |
-| `npm run build` | Build de producción |
-| `npm run deploy` | Publicar `dist/` en GitHub Pages |
-| `npm run lint` | Revisión con Oxlint |
+Instalable y offline tras la primera visita: el build genera
+`dist/sw.js` con precache real de JS, CSS, fuentes autoalojadas e
+iconos, con nombre de caché por contenido. Cuando hay versión nueva,
+la app avisa y la persona decide cuándo actualizar. Sin fuentes ni
+rastreadores de Google.
 
 ## Estructura
 
-- `src/App.jsx` — entrada directa, termómetro persistente, bitácora local.
-- `src/components/sos/` — ejercicios SOS y triaje.
-- `src/components/scenarios/` — simulador de viñetas.
-- `src/components/journal/PocketJournal.jsx` — bitácora, respaldo y racha.
-- `src/components/layout/` — TopBar, Splash, AuthModal (correo opcional), SupportModal.
-- `src/utils/backup.js` — exportar/importar, racha del termómetro.
-- `src/utils/supabaseClient.js` — cliente opcional de Supabase.
+- `src/App.jsx` — entrada directa, identidad, sincronización y navegación.
+- `src/components/sos/` — triaje y ejercicios SOS.
+- `src/components/scenarios/` — viñetas preventivas.
+- `src/components/journal/PocketJournal.jsx` — bitácora, respaldo y borrado.
+- `src/components/layout/` — TopBar, Splash, Auth, Support y Privacy.
+- `src/utils/storage.js` — persistencia validada por identidad.
+- `src/utils/backup.js` — respaldo v2 validado.
+- `src/utils/sync.js` — sincronización observable con Supabase.
+- `supabase/schema.sql` — esquema, RLS y borrado de cuenta.

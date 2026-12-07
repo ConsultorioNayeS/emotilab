@@ -12,6 +12,13 @@ dist
 dist-ssr
 *.local
 
+# Variables de entorno: nunca subir llaves reales
+.env*
+!.env.example
+
+# Salida compilada copiada a la raíz (la fuente vive en src/ y public/)
+/assets/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

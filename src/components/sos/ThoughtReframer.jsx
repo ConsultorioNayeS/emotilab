@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Brain, ArrowRight, CheckCircle2, Sparkles } from 'lucide-react'
-import { useSensoryFeedback } from '../../hooks/useSensoryFeedback'
+import { Brain, ArrowRight, CheckCircle2, Sparkles, HeartHandshake } from 'lucide-react'
+import { useSensoryFeedback } from '../../hooks/sensoryContext'
 import DoodleButton from '../ui/DoodleButton'
 
 const PANIC_THOUGHTS = [
@@ -14,11 +14,11 @@ const PANIC_THOUGHTS = [
 const REALITY_REFRAMES = [
   'Un examen o entrega difícil no borra todo lo que sí he avanzado.',
   'No necesito perfección para hacerlo bien; puedo ir idea por idea.',
-  'El cansancio exagera los problemas; hoy solo resuelvo el bloque más cercano.',
+  'El cansancio puede hacer todo más pesado; hoy solo resuelvo el bloque más cercano.',
   'Puedo hablar con calma y preguntar qué falta sin asumir lo peor.',
 ]
 
-export default function ThoughtReframer({ onComplete }) {
+export default function ThoughtReframer({ onComplete, onOpenSupport }) {
   const { playPop, playSuccess } = useSensoryFeedback()
   const [step, setStep] = useState(1)
   const [selectedThought, setSelectedThought] = useState('')
@@ -42,7 +42,7 @@ export default function ThoughtReframer({ onComplete }) {
           <div className="flex items-center gap-2">
             <Brain className="w-5 h-5" />
             <h3 className="font-doodle text-2xl font-bold">
-              1. ¿Qué frase catastrófica te está repitiendo la mente?
+              1. ¿Qué pensamiento difícil se está repitiendo?
             </h3>
           </div>
 
@@ -53,6 +53,7 @@ export default function ThoughtReframer({ onComplete }) {
                 <button
                   key={thought}
                   type="button"
+                  aria-pressed={active}
                   onClick={() => {
                     playPop('tap')
                     setSelectedThought(thought)
@@ -69,12 +70,14 @@ export default function ThoughtReframer({ onComplete }) {
             })}
           </div>
 
+          <label htmlFor="custom-thought" className="text-xs font-extrabold block">O escribe tu propio pensamiento</label>
           <input
+            id="custom-thought"
             type="text"
             value={selectedThought}
             onChange={(e) => setSelectedThought(e.target.value)}
             placeholder="O escribe tu propio pensamiento acelerado aquí..."
-            className="w-full p-3 rounded-xl border-2 border-ink bg-white text-sm focus:outline-none focus:bg-paper-alt"
+            className="w-full min-h-11 p-3 rounded-xl border-2 border-ink bg-white text-sm focus:bg-paper-alt"
           />
 
           <div className="flex justify-end pt-1">
@@ -102,16 +105,19 @@ export default function ThoughtReframer({ onComplete }) {
 
           <div>
             <h3 className="font-doodle text-2xl font-bold mb-2">
-              2. Filtro de realidad: ¿eso es un hecho 100% seguro o es alarma por estrés?
+              2. ¿Cómo quieres mirar ese pensamiento ahora?
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {[
-                'Es una suposición exagerada por el estrés',
-                'Es solo una posibilidad, no un hecho inevitable',
+                'Puede ser una posibilidad, no un hecho inevitable',
+                'Podría ser real y necesito un plan o apoyo',
+                'No lo sé todavía',
+                'Necesito ayuda con esto ahora',
               ].map((opt) => (
                 <button
                   key={opt}
                   type="button"
+                  aria-pressed={evidenceChoice === opt}
                   onClick={() => {
                     playPop('tap')
                     setEvidenceChoice(opt)
@@ -128,15 +134,26 @@ export default function ThoughtReframer({ onComplete }) {
             </div>
           </div>
 
+          {(evidenceChoice === 'Necesito ayuda con esto ahora' || evidenceChoice === 'Podría ser real y necesito un plan o apoyo') && (
+            <div className="p-4 rounded-2xl bg-coral/25 border-2 border-ink space-y-2">
+              <p className="text-xs font-bold leading-relaxed">No tienes que resolverlo en soledad. Puedes abrir la red de apoyo ahora o seguir con este ejercicio si te sirve.</p>
+              {onOpenSupport && (
+                <DoodleButton variant="paper" size="sm" onClick={onOpenSupport}>
+                  <HeartHandshake className="w-4 h-4" /><span>Ver red de apoyo</span>
+                </DoodleButton>
+              )}
+            </div>
+          )}
           <div>
             <p className="text-sm font-bold mb-2">
-              Elige una respuesta más justa y realista para ti hoy:
+              Si te sirve, elige una respuesta más amable y realista para hoy:
             </p>
             <div className="grid grid-cols-1 gap-2">
               {REALITY_REFRAMES.map((reframe) => (
                 <button
                   key={reframe}
                   type="button"
+                  aria-pressed={selectedReframe === reframe}
                   onClick={() => {
                     playPop('tap')
                     setSelectedReframe(reframe)
@@ -186,10 +203,10 @@ export default function ThoughtReframer({ onComplete }) {
           </div>
 
           <p className="text-xs font-semibold text-ink/75">
-            No tienes que sentir cero nervios para avanzar; basta con bajarle el volumen a la exageración.
+            No tienes que sentir cero nervios para avanzar. Si el pensamiento vuelve, también puedes pedir apoyo.
           </p>
 
-          <DoodleButton variant="mint" size="lg" onClick={onComplete}>
+          <DoodleButton variant="mint" size="lg" onClick={() => onComplete({ completed: true })}>
             <CheckCircle2 className="w-4 h-4" />
             <span>Me quedo con esta idea</span>
           </DoodleButton>

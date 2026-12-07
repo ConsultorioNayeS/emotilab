@@ -1,42 +1,55 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { BookHeart, TrendingDown, Clock, Trash2, HeartPulse, Copy, Check, Download, Upload, Flame } from 'lucide-react'
-import { useSensoryFeedback } from '../../hooks/useSensoryFeedback'
-import { calcularRacha, downloadBackup, isoMinusDays, parseBackup, todayISO } from '../../utils/backup'
+import { BookHeart, TrendingDown, TrendingUp, Minus, Clock, Trash2, HeartPulse, Copy, Check, Download, Upload, CalendarCheck, Cloud, CloudOff } from 'lucide-react'
+import { useSensoryFeedback } from '../../hooks/sensoryContext'
+import { calcularRacha, downloadBackup, isoMinusDays, MAX_BACKUP_BYTES, parseBackup, todayISO } from '../../utils/backup'
+import { formatLogDate, validateMoods } from '../../utils/storage'
 import DoodleButton from '../ui/DoodleButton'
 
-export default function PocketJournal({ logs, moods = {}, onClearLogs, onOpenSos, onImportBackup }) {
+export default function PocketJournal({ logs, moods = {}, backupData, user, onClearLogs, onDeleteLocalData, onDeleteCloudData, onDeleteAccount, onOpenSos, onImportBackup, onOpenPrivacy }) {
   const { playClick, playSuccess } = useSensoryFeedback()
   const [copied, setCopied] = useState(false)
   const [showSummary, setShowSummary] = useState(false)
   const [confirmClear, setConfirmClear] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState('')
   const [notice, setNotice] = useState('')
   const fileInputRef = useRef(null)
+  const noticeTimer = useRef(null)
+  const showNotice = (message) => {
+    setNotice(message)
+    clearTimeout(noticeTimer.current)
+    noticeTimer.current = setTimeout(() => setNotice(''), 6000)
+  }
+  useEffect(() => () => clearTimeout(noticeTimer.current), [])
 
   const totalSessions = logs.length
-  const avgDrop =
-    totalSessions > 0
-      ? (
-          logs.reduce((acc, item) => acc + (item.before - item.after), 0) /
-          totalSessions
-        ).toFixed(1)
-      : '0'
+  const avgChange = totalSessions > 0
+    ? logs.reduce((acc, item) => acc + (item.before - item.after), 0) / totalSessions
+    : 0
+  const avgLabel = totalSessions === 0
+    ? 'Sin registros'
+    : avgChange > 0
+      ? `Bajó ${avgChange.toFixed(1)} pts en promedio`
+      : avgChange < 0
+        ? `Subió ${Math.abs(avgChange).toFixed(1)} pts en promedio`
+        : 'Sin cambio en promedio'
 
   const racha = calcularRacha(moods)
-  const diasRegistrados7 = Object.keys(moods).filter(
-    (iso) => iso >= isoMinusDays(todayISO(), 6)
+  const validMoods = validateMoods(moods) || {}
+  const diasRegistrados7 = Object.keys(validMoods).filter(
+    (iso) => iso >= isoMinusDays(todayISO(), 6) && iso <= todayISO()
   ).length
 
   const summaryText = [
     '📓 EmotiLab — Resumen de Bitácora de Bolsillo',
-    `Pausas SOS completadas: ${totalSessions}`,
-    `Alivio promedio: ${Number(avgDrop) > 0 ? `-${avgDrop}` : avgDrop} puntos`,
-    `Racha del termómetro: ${racha} ${racha === 1 ? 'día' : 'días'}`,
+    `Pausas SOS registradas: ${totalSessions}`,
+    `Cambio registrado: ${avgLabel}`,
+    `Días seguidos con termómetro: ${racha}`, 
     '',
     'Registros recientes:',
     ...logs.slice(0, 10).map(
       (item) =>
-        `• [${item.dateLabel}] ${item.situation} (${item.tool}): ${item.before} → ${item.after}`
+        `• [${formatLogDate(item)}] ${item.situation} (${item.tool}): ${item.before} → ${item.after}`
     ),
   ].join('\n')
 
@@ -53,10 +66,9 @@ export default function PocketJournal({ logs, moods = {}, onClearLogs, onOpenSos
   }
 
   const handleExport = () => {
-    downloadBackup({ logs, moods })
+    downloadBackup(backupData || { logs, moods })
     playSuccess()
-    setNotice('Respaldo descargado. Guárdalo en un lugar seguro.')
-    setTimeout(() => setNotice(''), 4000)
+    showNotice('Respaldo generado. Contiene historial emocional: guárdalo en un lugar privado.')
   }
 
   const handleImportFile = async (e) => {
@@ -64,17 +76,19 @@ export default function PocketJournal({ logs, moods = {}, onClearLogs, onOpenSos
     e.target.value = ''
     if (!file) return
     try {
+      if (file.size > MAX_BACKUP_BYTES) throw new Error('Ese archivo es demasiado grande para ser un respaldo de EmotiLab.')
       const text = await file.text()
       const imported = parseBackup(text)
-      const nuevos = onImportBackup ? onImportBackup(imported) : 0
+      const result = onImportBackup ? await onImportBackup(imported) : { nuevosLogs: 0 }
       playSuccess()
-      setNotice(
-        `Respaldo importado: ${nuevos} ${nuevos === 1 ? 'pausa nueva' : 'pausas nuevas'} y termómetro actualizado.`
+      showNotice(
+        `Respaldo importado: ${result.nuevosLogs} ${result.nuevosLogs === 1 ? 'pausa nueva' : 'pausas nuevas'}, ` +
+        `${result.nuevosMoods || 0} días de termómetro nuevos` +
+        (result.conflictosMoods ? ` y ${result.conflictosMoods} fechas en conflicto que conservaron tu registro actual.` : '.')
       )
     } catch (err) {
-      setNotice(err?.message || 'No pudimos importar ese archivo.')
+      showNotice(err?.message || 'No pudimos importar ese archivo.')
     }
-    setTimeout(() => setNotice(''), 5000)
   }
 
   const handleClearClick = () => {
@@ -84,7 +98,25 @@ export default function PocketJournal({ logs, moods = {}, onClearLogs, onOpenSos
       return
     }
     setConfirmClear(false)
-    onClearLogs()
+    Promise.resolve(onClearLogs()).then(() =>
+      showNotice('Bitácora borrada. El termómetro y tu contacto de confianza no se borraron.'))
+  }
+
+  const handleDelete = async (kind) => {
+    if (confirmDelete !== kind) {
+      setConfirmDelete(kind)
+      setTimeout(() => setConfirmDelete(''), 5000)
+      return
+    }
+    setConfirmDelete('')
+    try {
+      if (kind === 'local') await onDeleteLocalData?.()
+      if (kind === 'cloud') await onDeleteCloudData?.()
+      if (kind === 'account') await onDeleteAccount?.()
+      showNotice('Datos borrados según lo que elegiste.')
+    } catch (err) {
+      showNotice(err?.message || 'No se pudo completar el borrado.')
+    }
   }
 
   return (
@@ -99,7 +131,7 @@ export default function PocketJournal({ logs, moods = {}, onClearLogs, onOpenSos
             Bitácora de Bolsillo
           </h2>
           <p className="text-sm text-ink/75 mt-1">
-            Cada pausa cuenta: mira cómo reacciona tu cuerpo antes y después de regularte.
+            Registro de cómo te sentías antes y después de cada pausa. Subir, bajar o quedarte igual es información válida.
           </p>
         </div>
 
@@ -153,7 +185,7 @@ export default function PocketJournal({ logs, moods = {}, onClearLogs, onOpenSos
                 }}
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                <span>{confirmClear ? '¿Confirmar limpieza?' : 'Limpiar'}</span>
+                <span>{confirmClear ? '¿Borrar solo la bitácora?' : 'Borrar bitácora'}</span>
               </DoodleButton>
             </>
           )}
@@ -174,7 +206,7 @@ export default function PocketJournal({ logs, moods = {}, onClearLogs, onOpenSos
             value={summaryText}
             rows={8}
             onFocus={(e) => e.target.select()}
-            className="w-full p-3 rounded-xl border-2 border-ink bg-paper text-xs font-mono focus:outline-none"
+            className="w-full p-3 rounded-xl border-2 border-ink bg-paper text-xs font-mono"
           />
         </div>
       )}
@@ -182,24 +214,22 @@ export default function PocketJournal({ logs, moods = {}, onClearLogs, onOpenSos
       {/* Tarjetas resumen */}
       <div className="grid grid-cols-2 gap-3">
         <div className="p-4 rounded-2xl bg-white border-2 border-ink shadow-[3px_3px_0px_#1A1A1A]">
-          <span className="text-xs font-bold text-ink/65 block">Pausas SOS logradas</span>
+          <span className="text-xs font-bold text-ink/75 block">Pausas SOS registradas</span>
           <span className="font-doodle text-4xl font-bold">{totalSessions}</span>
         </div>
 
         <div className="p-4 rounded-2xl bg-mint/35 border-2 border-ink shadow-[3px_3px_0px_#1A1A1A]">
-          <span className="text-xs font-bold text-ink/75 block">Alivio promedio</span>
-          <span className="font-doodle text-4xl font-bold">
-            {Number(avgDrop) > 0 ? `-${avgDrop} pts` : `${avgDrop} pts`}
-          </span>
+          <span className="text-xs font-bold text-ink/75 block">Cambio registrado por ti</span>
+          <span className="font-doodle text-2xl sm:text-3xl font-bold leading-tight">{avgLabel}</span>
         </div>
 
         <div className="col-span-2 p-4 rounded-2xl bg-sun/35 border-2 border-ink shadow-[3px_3px_0px_#1A1A1A] flex flex-wrap items-center gap-x-6 gap-y-1">
           <span className="inline-flex items-center gap-1.5 text-sm font-extrabold">
-            <Flame className="w-4 h-4" />
-            Racha del termómetro: {racha} {racha === 1 ? 'día' : 'días'}
+            <CalendarCheck className="w-4 h-4" />
+            Días seguidos con termómetro: {racha}
           </span>
-          <span className="text-xs font-bold text-ink/70">
-            {diasRegistrados7} de los últimos 7 días registrados
+          <span className="text-xs font-bold text-ink/80">
+            {diasRegistrados7} de los últimos 7 días registrados. Sin presión por mantener una racha.
           </span>
         </div>
       </div>
@@ -211,7 +241,7 @@ export default function PocketJournal({ logs, moods = {}, onClearLogs, onOpenSos
             Tu libreta aún está en blanco
           </p>
           <p className="text-sm text-ink/75 max-w-md mx-auto">
-            Completa un ejercicio desde <strong>SOS Calma</strong> y guarda tu puntaje para empezar a ver tu progreso aquí.
+            Completa un ejercicio desde <strong>SOS Calma</strong> y registra cómo te sientes para empezar tu libreta.
           </p>
           <DoodleButton variant="coral" hapticType="alert" onClick={onOpenSos}>
             <HeartPulse className="w-4 h-4" />
@@ -235,7 +265,7 @@ export default function PocketJournal({ logs, moods = {}, onClearLogs, onOpenSos
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-[11px] font-extrabold uppercase text-ink/60 block">
+                    <span className="text-[11px] font-extrabold uppercase text-ink/75 block">
                       {entry.tool}
                     </span>
                     <h3 className="font-doodle text-xl font-bold leading-tight">
@@ -243,9 +273,9 @@ export default function PocketJournal({ logs, moods = {}, onClearLogs, onOpenSos
                     </h3>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-ink/60 shrink-0">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-bold text-ink/75 shrink-0 text-right">
                     <Clock className="w-3 h-3" />
-                    {entry.dateLabel}
+                    {formatLogDate(entry)}
                   </span>
                 </div>
 
@@ -263,15 +293,43 @@ export default function PocketJournal({ logs, moods = {}, onClearLogs, onOpenSos
                   <span
                     className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border-2 border-ink text-xs font-extrabold ${badgeColor}`}
                   >
-                    <TrendingDown className="w-3.5 h-3.5" />
-                    {diff > 0 ? `-${diff}` : diff === 0 ? '0' : `+${Math.abs(diff)}`}
+                    {diff > 0 ? <TrendingDown className="w-3.5 h-3.5" /> : diff === 0 ? <Minus className="w-3.5 h-3.5" /> : <TrendingUp className="w-3.5 h-3.5" />}
+                    {diff > 0 ? `Bajó ${diff}` : diff === 0 ? 'Sin cambio' : `Subió ${Math.abs(diff)}`}
                   </span>
                 </div>
+                <p className="text-[11px] font-bold text-ink/75 inline-flex items-center gap-1">
+                  {entry.syncStatus === 'synced' ? <Cloud className="w-3.5 h-3.5" /> : <CloudOff className="w-3.5 h-3.5" />}
+                  {entry.syncStatus === 'synced' ? 'Sincronizada' : entry.syncStatus === 'error' ? 'Pendiente: error al sincronizar' : 'Solo en este dispositivo / pendiente'}
+                  {entry.completed === false ? ' · Ejercicio detenido antes de terminar' : ''}
+                </p>
               </motion.article>
             )
           })}
         </div>
       )}
+
+      <section className="p-4 rounded-2xl bg-white border-2 border-ink shadow-[3px_3px_0px_#1A1A1A] space-y-3">
+        <h3 className="font-doodle text-2xl font-bold">Privacidad y borrado</h3>
+        <p className="text-xs font-semibold text-ink/80 leading-relaxed">
+          Tus datos locales están separados por cuenta. Borrar la bitácora no borra el termómetro ni el contacto.
+          {onOpenPrivacy && <> <button type="button" onClick={onOpenPrivacy} className="underline font-extrabold cursor-pointer">Ver cómo se guardan tus datos</button></>}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <DoodleButton variant={confirmDelete === 'local' ? 'coral' : 'paper'} size="sm" soundType="none" onClick={() => handleDelete('local')}>
+            <Trash2 className="w-4 h-4" /><span>{confirmDelete === 'local' ? 'Confirmar: borrar este dispositivo' : 'Borrar datos de este dispositivo'}</span>
+          </DoodleButton>
+          {user && (
+            <>
+              <DoodleButton variant={confirmDelete === 'cloud' ? 'coral' : 'paper'} size="sm" soundType="none" onClick={() => handleDelete('cloud')}>
+                <Trash2 className="w-4 h-4" /><span>{confirmDelete === 'cloud' ? 'Confirmar: borrar datos en la nube' : 'Borrar datos sincronizados'}</span>
+              </DoodleButton>
+              <DoodleButton variant={confirmDelete === 'account' ? 'coral' : 'paper'} size="sm" soundType="none" onClick={() => handleDelete('account')}>
+                <Trash2 className="w-4 h-4" /><span>{confirmDelete === 'account' ? 'Confirmar: eliminar mi cuenta' : 'Eliminar mi cuenta'}</span>
+              </DoodleButton>
+            </>
+          )}
+        </div>
+      </section>
     </section>
   )
 }

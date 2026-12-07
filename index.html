@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-MX">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,9 +10,9 @@
     />
 
     <!-- Ícono oficial y configuración instalable para celular -->
-    <link rel="icon" type="image/svg+xml" href="/emotilab/favicon.svg" />
-    <link rel="apple-touch-icon" href="/emotilab/favicon.svg" />
-    <link rel="manifest" href="/emotilab/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icon-192.png" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
     <meta name="theme-color" content="#81E6D9" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="EmotiLab" />
@@ -23,20 +23,19 @@
     <meta property="og:title" content="EmotiLab — Calma y Enfoque Universitario" />
     <meta
       property="og:description"
-      content="Botiquín anti-ansiedad, ejercicios guiados, bitácora y escenarios universitarios. Por Psic. Nayely M. Stamatio Contreras."
+      content="Pausas guiadas, bitácora y escenarios universitarios para regular la ansiedad académica. Por Psic. Nayely M. Stamatio Contreras."
     />
 
-    <!-- Tipografías libreta doodle -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
+    <!-- Fuentes autoalojadas en el bundle: sin peticiones a Google. -->
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'self'; form-action 'self'"
     />
-    <script type="module" crossorigin src="/emotilab/assets/index-D27UaBer.js"></script>
-    <link rel="stylesheet" crossorigin href="/emotilab/assets/index-DPbT2S9N.css">
+    <meta property="og:image" content="https://consultorionayes.github.io/emotilab/icon-512.png" />
   </head>
   <body class="bg-paper text-ink antialiased selection:bg-mint/50 selection:text-ink">
     <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

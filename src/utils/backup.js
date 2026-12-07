@@ -1,53 +1,37 @@
-// Respaldo local de EmotiLab (v23).
-// Todo vive en este dispositivo por defecto. Este módulo permite
-// exportar e importar la bitácora + el termómetro diario en JSON,
-// para no perder el historial al borrar caché o cambiar de móvil.
-// No sube nada a ningún servidor: la descarga la genera el navegador.
+// Respaldo local de EmotiLab (formato v2, compatible con v1 al importar).
+// Exporta bitácora, termómetro, escenarios completados y preferencias
+// sensoriales. No exporta contacto de confianza ni credenciales: es un
+// archivo con historial emocional y debe guardarse en un lugar privado.
 
-export function todayISO(date = new Date()) {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
-}
+import {
+  calcularRacha,
+  isoMinusDays,
+  mergeLogs,
+  mergeMoods,
+  normalizeLog,
+  todayISO,
+  validateMoods,
+} from './storage.js'
 
-export function isoMinusDays(iso, days) {
-  const [y, m, d] = iso.split('-').map(Number)
-  const date = new Date(y, m - 1, d)
-  date.setDate(date.getDate() - days)
-  return todayISO(date)
-}
+export { calcularRacha, isoMinusDays, todayISO }
 
-// Racha de días consecutivos con termómetro registrado.
-// Cuenta hacia atrás desde hoy; si hoy aún no se registró,
-// cuenta desde ayer (la racha no se rompe por no haberlo
-// hecho todavía hoy).
-export function calcularRacha(moods = {}) {
-  const hoy = todayISO()
-  let cursor = moods[hoy] ? hoy : isoMinusDays(hoy, 1)
-  let racha = 0
-  while (moods[cursor]) {
-    racha += 1
-    cursor = isoMinusDays(cursor, 1)
-  }
-  return racha
-}
+export const MAX_BACKUP_BYTES = 2 * 1024 * 1024
 
-export function buildBackup({ logs = [], moods = {} } = {}) {
+export function buildBackup({ logs = [], moods = {}, scenarios = [], sensory = null } = {}) {
   return {
     app: 'EmotiLab',
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
-    logs: Array.isArray(logs) ? logs : [],
-    moods: moods && typeof moods === 'object' ? moods : {},
+    logs: (Array.isArray(logs) ? logs : []).filter((log) => !log.demo),
+    moods: validateMoods(moods) || {},
+    scenarios: Array.isArray(scenarios) ? scenarios.filter((s) => typeof s === 'string') : [],
+    sensory: sensory && typeof sensory === 'object' ? sensory : null,
   }
 }
 
-export function downloadBackup({ logs, moods }) {
-  const backup = buildBackup({ logs, moods })
-  const blob = new Blob([JSON.stringify(backup, null, 2)], {
-    type: 'application/json',
-  })
+export function downloadBackup(data) {
+  const backup = buildBackup(data)
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
@@ -55,43 +39,60 @@ export function downloadBackup({ logs, moods }) {
   document.body.appendChild(a)
   a.click()
   a.remove()
-  URL.revokeObjectURL(url)
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
   return backup.logs.length
 }
 
-// Valida y normaliza un respaldo importado. Lanza Error con
-// mensaje en español si el archivo no es un respaldo válido.
 export function parseBackup(text) {
+  if (typeof text !== 'string' || text.length > MAX_BACKUP_BYTES) {
+    throw new Error('Ese archivo es demasiado grande para ser un respaldo de EmotiLab.')
+  }
   let data
   try {
     data = JSON.parse(text)
   } catch {
     throw new Error('Ese archivo no es un JSON válido.')
   }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+  if (!data || typeof data !== 'object' || Array.isArray(data) || data.app !== 'EmotiLab') {
     throw new Error('Ese archivo no es un respaldo de EmotiLab.')
   }
-  if (data.app && data.app !== 'EmotiLab') {
-    throw new Error('Ese archivo es de otra app, no de EmotiLab.')
+  if (![1, 2].includes(data.version)) {
+    throw new Error('Ese respaldo es de una versión no compatible de EmotiLab.')
   }
-  const logs = Array.isArray(data.logs) ? data.logs : []
-  const moods = data.moods && typeof data.moods === 'object' && !Array.isArray(data.moods)
-    ? data.moods
-    : {}
-  const logsValidos = logs.filter(
-    (l) => l && typeof l === 'object' && (l.id || l.situation) && typeof l.before === 'number'
-  )
-  return { logs: logsValidos, moods }
+  if (!Array.isArray(data.logs)) {
+    throw new Error('El respaldo no contiene una bitácora válida.')
+  }
+  const logs = []
+  const seen = new Set()
+  for (const raw of data.logs) {
+    const log = normalizeLog(raw)
+    if (!log) throw new Error('El respaldo contiene una pausa con datos inválidos.')
+    if (seen.has(log.id)) continue
+    seen.add(log.id)
+    logs.push({ ...log, syncStatus: 'pending' })
+  }
+  const moods = validateMoods(data.moods ?? {})
+  if (moods === null) {
+    throw new Error('El respaldo contiene fechas o estados de ánimo inválidos.')
+  }
+  const scenarios = data.scenarios === undefined ? [] : data.scenarios
+  if (!Array.isArray(scenarios) || scenarios.some((s) => typeof s !== 'string' || s.length > 80)) {
+    throw new Error('El respaldo contiene escenarios inválidos.')
+  }
+  return { logs, moods, scenarios, sensory: data.sensory ?? null }
 }
 
-// Fusiona un respaldo con los datos actuales: no duplica pausas
-// con el mismo id y el termómetro importado gana en su fecha.
-export function mergeBackup(current, imported) {
-  const seen = new Set((current.logs || []).map((l) => l.id))
-  const nuevos = (imported.logs || []).filter((l) => !seen.has(l.id))
+export function mergeBackup(current, imported, deletedIds = []) {
+  const beforeIds = new Set((current.logs || []).map((log) => log.id))
+  const logs = mergeLogs(current.logs || [], imported.logs || [], deletedIds)
+  const moodResult = mergeMoods(current.moods || {}, imported.moods || {})
+  const scenarios = [...new Set([...(current.scenarios || []), ...(imported.scenarios || [])])]
   return {
-    logs: [...(current.logs || []), ...nuevos],
-    moods: { ...(current.moods || {}), ...(imported.moods || {}) },
-    nuevosLogs: nuevos.length,
+    logs,
+    moods: moodResult.moods,
+    scenarios,
+    nuevosLogs: logs.filter((log) => !beforeIds.has(log.id)).length,
+    nuevosMoods: moodResult.added,
+    conflictosMoods: moodResult.conflicts,
   }
 }

@@ -1,19 +1,22 @@
 import { useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { ArrowRight } from 'lucide-react'
-import { useSensoryFeedback } from '../../hooks/useSensoryFeedback'
+import { ArrowRight, HeartHandshake, HeartPulse } from 'lucide-react'
+import { useSensoryFeedback } from '../../hooks/sensoryContext'
 import EmotiLabLogo from '../ui/EmotiLabLogo'
 
-export default function SplashScreen({ onFinish }) {
+export default function SplashScreen({ onFinish, onOpenSupport, onOpenSos }) {
   const { playPop } = useSensoryFeedback()
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      onFinish()
-    }, 2700)
+  const seenBefore = (() => {
+    try { return localStorage.getItem('emotilab_seen_splash') === 'true' } catch { return false }
+  })()
+  const duration = seenBefore ? 900 : 2200
 
+  useEffect(() => {
+    try { localStorage.setItem('emotilab_seen_splash', 'true') } catch { /* noop */ }
+    const timer = setTimeout(onFinish, duration)
     return () => clearTimeout(timer)
-  }, [onFinish])
+  }, [onFinish, duration])
 
   const handleEnterNow = () => {
     playPop('tap')
@@ -70,19 +73,27 @@ export default function SplashScreen({ onFinish }) {
             <motion.div
               initial={{ width: '0%' }}
               animate={{ width: '100%' }}
-              transition={{ duration: 2.6, ease: 'easeInOut' }}
+              transition={{ duration: duration / 1000, ease: 'easeInOut' }}
               className="h-full bg-mint"
             />
           </div>
 
-          <button
-            type="button"
-            onClick={handleEnterNow}
-            className="inline-flex items-center gap-1 text-xs font-bold text-ink/70 hover:text-ink underline decoration-2 cursor-pointer"
-          >
-            <span>Entrar ahora</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="grid grid-cols-1 gap-2">
+            <button type="button" onClick={handleEnterNow}
+              className="min-h-11 inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-mint border-2 border-ink font-extrabold cursor-pointer shadow-[3px_3px_0px_#1A1A1A]">
+              <span>Entrar ahora</span><ArrowRight className="w-4 h-4" />
+            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={onOpenSos}
+                className="min-h-11 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-coral border-2 border-ink font-extrabold text-sm cursor-pointer">
+                <HeartPulse className="w-4 h-4" /> SOS calma
+              </button>
+              <button type="button" onClick={onOpenSupport}
+                className="min-h-11 inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-white border-2 border-ink font-extrabold text-sm cursor-pointer">
+                <HeartHandshake className="w-4 h-4" /> Ayuda urgente
+              </button>
+            </div>
+          </div>
         </div>
       </motion.div>
     </motion.div>
