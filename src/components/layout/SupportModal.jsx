@@ -14,7 +14,7 @@ import DoodleButton from '../ui/DoodleButton'
 const PSYCHOLOGIST_WHATSAPP = '524341195460'
 const PSYCHOLOGIST_PHONE_DISPLAY = '434 119 5460'
 const CONSULTATION_MSG =
-  'Hola Psic. Nayely \u{1F44B}, vengo de la app EmotiLab y me gustaría pedir informes para agendar una sesión de acompañamiento psicológico (en línea o presencial). \u{1F33F}'
+  'Hola Psic. Nayely \u{1F44B}\u{1F60A}\u{2728}, vengo de la app EmotiLab \u{1F9EA}\u{1F49A} y me gustaría pedir informes para agendar una sesión de acompañamiento psicológico (en línea \u{1F4BB} o presencial \u{1F3E1}). \u{1F33F}\u{1F338}\u{1F64F}'
 
 function formatWhatsAppPhone(rawPhone) {
   const digits = (rawPhone || '').replace(/\D/g, '')
@@ -25,19 +25,19 @@ function formatWhatsAppPhone(rawPhone) {
 
 const WHATSAPP_PRESETS = [
   {
-    id: 'listen', label: 'Necesito desahogarme', hint: 'Pide que te escuchen sin presión',
+    id: 'listen', label: '\u{1FAC2}\u{1F4AC} Necesito desahogarme', hint: 'Pide que te escuchen sin presión \u{1F49A}',
     bg: 'bg-mint/45 hover:bg-mint/70',
-    buildText: (name) => `Hola ${name}, ahorita me siento con mucha ansiedad y saturación en la uni. No tienes que resolver nada, ¿me puedes escuchar o llamar un ratito cuando puedas?`,
+    buildText: (name) => `Hola ${name} \u{1F44B}\u{1F49A}, ahorita me siento con mucha ansiedad \u{1F630}\u{1F4AD} y saturación en la uni \u{1F393}\u{1F4DA}\u{1F635}. No tienes que resolver nada \u{1F64F}\u{2728}, ¿me puedes escuchar \u{1FAC2}\u{1F442} o llamar un ratito \u{1F4DE}\u{1F495} cuando puedas? \u{1F338}`,
   },
   {
-    id: 'distract', label: 'Solo quiero distraerme', hint: 'Platicar de otra cosa un momento',
+    id: 'distract', label: '\u{1F308}\u{2728} Solo quiero distraerme', hint: 'Platicar de otra cosa un momento \u{1F31E}',
     bg: 'bg-sun/45 hover:bg-sun/70',
-    buildText: (name) => `Hola ${name}, traigo mucha tensión ahorita y me cuesta calmarme. ¿Podemos platicar de cualquier otra cosa un momento para distraerme?`,
+    buildText: (name) => `Hola ${name} \u{1F44B}\u{1F31E}, traigo mucha tensión ahorita \u{1F62E}\u{200D}\u{1F4A8}\u{1F635} y me cuesta calmarme \u{1F343}. ¿Podemos platicar de cualquier otra cosa \u{1F4AC}\u{1F308}\u{1F389} un momento para distraerme? \u{1F60A}\u{1F49B}`,
   },
   {
-    id: 'urgent', label: 'Necesito apoyo pronto', hint: 'Aviso directo de que necesitas ayuda',
+    id: 'urgent', label: '\u{1F6A8}\u{2764}\u{FE0F} Necesito apoyo pronto', hint: 'Aviso directo de que necesitas ayuda \u{1F64F}',
     bg: 'bg-coral/45 hover:bg-coral/70',
-    buildText: (name) => `Hola ${name}, estoy teniendo un momento difícil y necesito apoyo. ¿Me marcas o me escribes en cuanto veas este mensaje, por favor?`,
+    buildText: (name) => `Hola ${name} \u{1F64F}\u{2764}\u{FE0F}, estoy teniendo un momento difícil \u{1F622}\u{1F4A7} y necesito apoyo \u{1FAC2}\u{1F49E}. ¿Me marcas \u{1F4DE} o me escribes \u{1F4AC} en cuanto veas este mensaje, por favor? \u{1F64F}\u{2728}`,
   },
 ]
 
