@@ -10,7 +10,7 @@ export default function SplashScreen({ onFinish, onOpenSupport, onOpenSos }) {
   const seenBefore = (() => {
     try { return localStorage.getItem('emotilab_seen_splash') === 'true' } catch { return false }
   })()
-  const duration = seenBefore ? 900 : 2200
+  const duration = seenBefore ? 3000 : 4500
 
   useEffect(() => {
     try { localStorage.setItem('emotilab_seen_splash', 'true') } catch { /* noop */ }
