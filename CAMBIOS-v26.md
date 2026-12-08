@@ -149,3 +149,14 @@ A petición de la usuaria, sobre el paquete anterior:
   los puntos y animaciones sin romper la pantalla.
 - Verificado además desde el ZIP limpio: `npm ci`, lint, tests, build y
   preview con respuesta 200.
+
+## Vista previa al compartir (WhatsApp / redes)
+
+- Nueva imagen de portada 1200×630 (`og-image.png` al compilar, desde
+  `src/og-image.js`): logo, «EmotiLab», «Regulación emocional
+  universitaria», «Pausas guiadas ante la ansiedad académica» y autoría.
+- Descripción amable en la vista previa: «Pausas guiadas ante la
+  ansiedad académica. Gratis, sin registro y directo en tu celular.»,
+  con etiquetas completas para WhatsApp, Facebook, Telegram y X.
+- Nota: WhatsApp guarda la vista previa anterior un tiempo; si se ve la
+  vieja, compartir el enlace con `?v=2` al final fuerza la nueva.

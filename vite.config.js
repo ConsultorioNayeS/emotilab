@@ -3,6 +3,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { buildServiceWorker } from './src/sw-template.js'
+import { OG_IMAGE_BASE64 } from './src/og-image.js'
 
 const PUBLIC_FILES = [
   './',
@@ -21,8 +22,15 @@ function emotilabPwa() {
     name: 'emotilab-pwa',
     apply: 'build',
     generateBundle(_options, bundle) {
+      // Portada para compartir el enlace (WhatsApp/redes): se escribe
+      // desde el texto en src/og-image.js; no entra al precache offline.
+      this.emitFile({
+        type: 'asset',
+        fileName: 'og-image.png',
+        source: Buffer.from(OG_IMAGE_BASE64, 'base64'),
+      })
       const assets = Object.keys(bundle)
-        .filter((file) => !file.endsWith('.map'))
+        .filter((file) => !file.endsWith('.map') && file !== 'og-image.png')
         .map((file) => `./${file}`)
       const precache = [...new Set([...PUBLIC_FILES, ...assets])].sort()
       const hash = createHash('sha256').update(precache.join('\n')).digest('hex').slice(0, 10)
