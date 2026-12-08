@@ -59,15 +59,15 @@ test('parseBackup rechaza archivos ajenos o vacíos', () => {
   assert.throws(() => parseBackup('{"app":"Otra","version":2,"logs":[]}'), /no es un respaldo/)
   assert.throws(
     () => parseBackup(JSON.stringify({ app: 'EmotiLab', version: 2, logs: [{ before: 99 }] })),
-    /datos inválidos/,
+    /no pudimos leer/,
   )
 })
 
-test('respaldo v2 ida y vuelta sin duplicar al fusionar', () => {
+test('respaldo v3 ida y vuelta sin duplicar al fusionar (importa v1/v2)', () => {
   const backup = buildBackup({
     logs: [log()], moods: { '2020-01-01': 'calm' }, scenarios: ['equipo'],
   })
-  assert.equal(backup.version, 2)
+  assert.equal(backup.version, 3)
   const parsed = parseBackup(JSON.stringify(backup))
   const merged = mergeBackup({ logs: [log()], moods: {}, scenarios: [] }, parsed)
   assert.equal(merged.logs.length, 1)

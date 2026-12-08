@@ -27,13 +27,14 @@ export default function PrivacyModal({ isOpen, onClose }) {
               </button>
             </div>
             <div className="p-5 overflow-y-auto space-y-3 text-sm leading-relaxed text-ink/90">
-              <p><strong>Sin cuenta:</strong> tu bitácora, termómetro, escenarios y contacto de confianza se guardan solo en este dispositivo, separados del espacio de cualquier cuenta.</p>
-              <p><strong>Con cuenta opcional por correo:</strong> se sincronizan tu bitácora y tu termómetro para verlos en otros dispositivos. No se usa inicio de sesión con Google.</p>
-              <p><strong>Contacto de confianza:</strong> solo se sube a tu cuenta si marcas expresamente la casilla en Red de Apoyo. Al abrir WhatsApp, Meta recibirá el número y el mensaje que confirmes enviar.</p>
-              <p><strong>Respaldo:</strong> el archivo JSON contiene historial emocional en texto legible. Guárdalo en un lugar privado y no lo compartas sin revisar su contenido. No incluye tu contacto de confianza ni tu contraseña.</p>
-              <p><strong>Borrar:</strong> en Bitácora puedes borrar los datos de este dispositivo. Si tienes cuenta, también puedes borrar los datos sincronizados o eliminar la cuenta.</p>
-              <p><strong>Sin publicidad ni rastreadores:</strong> EmotiLab no incluye analítica ni publicidad. Las fuentes tipográficas se sirven desde la propia app.</p>
-              <p>EmotiLab es una herramienta psicoeducativa y no sustituye acompañamiento profesional ni atención de urgencia.</p>
+              <p><strong>Sin cuenta:</strong> tu bitácora, tu termómetro, tus escenarios y tu contacto de confianza se guardan solo en tu celular. Nadie más los ve.</p>
+              <p><strong>Mi espacio</strong> (check-ins, diario, sueño, plan de calma, programa, metas y recordatorios) queda siempre solo en tu celular, aunque tengas cuenta. No sale de aquí. En «Mi espacio → Privacidad y mis datos» puedes ver qué hay guardado, borrar por partes y poner un NIP si quieres; el SOS y la Ayuda urgente nunca se bloquean con NIP.</p>
+              <p><strong>Con cuenta por correo (opcional):</strong> tu bitácora y tu termómetro se guardan también en tu cuenta, para que puedas verlos en otro celular o computadora. Nunca te pedimos entrar con Google.</p>
+              <p><strong>Contacto de confianza:</strong> solo se guarda también en tu cuenta si tú marcas la casilla en Red de Apoyo. Al abrir WhatsApp, WhatsApp recibirá el número y el mensaje que tú confirmes enviar.</p>
+              <p><strong>Tu copia de respaldo:</strong> es un archivo que se puede leer como texto. Cualquiera que lo abra puede leer tu historial, así que guárdalo en un lugar privado. No incluye tu contacto de confianza ni tu contraseña.</p>
+              <p><strong>Borrar:</strong> en Bitácora puedes borrar lo guardado en tu celular. Si tienes cuenta, también puedes borrar lo guardado en tu cuenta o eliminar tu cuenta por completo.</p>
+              <p><strong>Sin publicidad:</strong> EmotiLab no tiene anuncios ni sigue lo que haces. Todo lo que ves vive dentro de la app.</p>
+              <p>EmotiLab es una herramienta para aprender a cuidarte; no sustituye el acompañamiento de una profesional ni la atención de urgencia.</p>
             </div>
           </motion.div>
         </motion.div>

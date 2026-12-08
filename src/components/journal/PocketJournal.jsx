@@ -68,7 +68,7 @@ export default function PocketJournal({ logs, moods = {}, backupData, user, onCl
   const handleExport = () => {
     downloadBackup(backupData || { logs, moods })
     playSuccess()
-    showNotice('Respaldo generado. Contiene historial emocional: guárdalo en un lugar privado.')
+    showNotice('Tu copia de respaldo está lista. Trae tu historial emocional: guárdala en un lugar privado.')
   }
 
   const handleImportFile = async (e) => {
@@ -82,12 +82,12 @@ export default function PocketJournal({ logs, moods = {}, backupData, user, onCl
       const result = onImportBackup ? await onImportBackup(imported) : { nuevosLogs: 0 }
       playSuccess()
       showNotice(
-        `Respaldo importado: ${result.nuevosLogs} ${result.nuevosLogs === 1 ? 'pausa nueva' : 'pausas nuevas'}, ` +
+        `Respaldo recuperado: ${result.nuevosLogs} ${result.nuevosLogs === 1 ? 'pausa nueva' : 'pausas nuevas'}, ` +
         `${result.nuevosMoods || 0} días de termómetro nuevos` +
         (result.conflictosMoods ? ` y ${result.conflictosMoods} fechas en conflicto que conservaron tu registro actual.` : '.')
       )
     } catch (err) {
-      showNotice(err?.message || 'No pudimos importar ese archivo.')
+      showNotice(err?.message || 'No pudimos recuperar ese archivo.')
     }
   }
 
@@ -121,7 +121,7 @@ export default function PocketJournal({ logs, moods = {}, backupData, user, onCl
 
   return (
     <section className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div className="paper-strip rounded-2xl px-3 py-3 sm:px-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-mint border-2 border-ink text-xs font-bold mb-2">
             <BookHeart className="w-3.5 h-3.5" />
@@ -143,7 +143,7 @@ export default function PocketJournal({ logs, moods = {}, backupData, user, onCl
             onClick={handleExport}
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Exportar respaldo</span>
+            <span>Guardar respaldo</span>
           </DoodleButton>
 
           <DoodleButton
@@ -153,7 +153,7 @@ export default function PocketJournal({ logs, moods = {}, backupData, user, onCl
             onClick={() => fileInputRef.current?.click()}
           >
             <Upload className="w-3.5 h-3.5" />
-            <span>Importar respaldo</span>
+            <span>Abrir respaldo</span>
           </DoodleButton>
           <input
             ref={fileInputRef}
@@ -161,7 +161,7 @@ export default function PocketJournal({ logs, moods = {}, backupData, user, onCl
             accept="application/json,.json"
             className="hidden"
             onChange={handleImportFile}
-            aria-label="Importar respaldo JSON de EmotiLab"
+            aria-label="Abrir un archivo de respaldo de EmotiLab"
           />
 
           {totalSessions > 0 && (
@@ -259,8 +259,10 @@ export default function PocketJournal({ logs, moods = {}, backupData, user, onCl
             return (
               <motion.article
                 key={entry.id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: Math.min(idx, 8) * 0.05, type: 'spring', stiffness: 260, damping: 24 }}
+                whileHover={{ y: -3, rotate: 0 }}
                 className={`p-4 rounded-2xl bg-white border-2 border-ink shadow-[3px_3px_0px_#1A1A1A] flex flex-col justify-between gap-3 ${tilt}`}
               >
                 <div className="flex items-start justify-between gap-2">
@@ -299,7 +301,7 @@ export default function PocketJournal({ logs, moods = {}, backupData, user, onCl
                 </div>
                 <p className="text-[11px] font-bold text-ink/75 inline-flex items-center gap-1">
                   {entry.syncStatus === 'synced' ? <Cloud className="w-3.5 h-3.5" /> : <CloudOff className="w-3.5 h-3.5" />}
-                  {entry.syncStatus === 'synced' ? 'Sincronizada' : entry.syncStatus === 'error' ? 'Pendiente: error al sincronizar' : 'Solo en este dispositivo / pendiente'}
+                  {entry.syncStatus === 'synced' ? 'Guardada en tu cuenta' : entry.syncStatus === 'error' ? 'Todavía no se guarda en tu cuenta' : 'Guardada solo en tu celular'}
                   {entry.completed === false ? ' · Ejercicio detenido antes de terminar' : ''}
                 </p>
               </motion.article>
@@ -311,17 +313,17 @@ export default function PocketJournal({ logs, moods = {}, backupData, user, onCl
       <section className="p-4 rounded-2xl bg-white border-2 border-ink shadow-[3px_3px_0px_#1A1A1A] space-y-3">
         <h3 className="font-doodle text-2xl font-bold">Privacidad y borrado</h3>
         <p className="text-xs font-semibold text-ink/80 leading-relaxed">
-          Tus datos locales están separados por cuenta. Borrar la bitácora no borra el termómetro ni el contacto.
+          Cada quien tiene su propio espacio aquí: lo de tu cuenta no se mezcla con lo de entrar sin cuenta. Borrar la bitácora no borra tu termómetro ni tu contacto de confianza.
           {onOpenPrivacy && <> <button type="button" onClick={onOpenPrivacy} className="underline font-extrabold cursor-pointer">Ver cómo se guardan tus datos</button></>}
         </p>
         <div className="flex flex-wrap gap-2">
           <DoodleButton variant={confirmDelete === 'local' ? 'coral' : 'paper'} size="sm" soundType="none" onClick={() => handleDelete('local')}>
-            <Trash2 className="w-4 h-4" /><span>{confirmDelete === 'local' ? 'Confirmar: borrar este dispositivo' : 'Borrar datos de este dispositivo'}</span>
+            <Trash2 className="w-4 h-4" /><span>{confirmDelete === 'local' ? 'Sí, borrar lo de mi celular' : 'Borrar lo guardado en mi celular'}</span>
           </DoodleButton>
           {user && (
             <>
               <DoodleButton variant={confirmDelete === 'cloud' ? 'coral' : 'paper'} size="sm" soundType="none" onClick={() => handleDelete('cloud')}>
-                <Trash2 className="w-4 h-4" /><span>{confirmDelete === 'cloud' ? 'Confirmar: borrar datos en la nube' : 'Borrar datos sincronizados'}</span>
+                <Trash2 className="w-4 h-4" /><span>{confirmDelete === 'cloud' ? 'Sí, borrar lo de mi cuenta' : 'Borrar lo guardado en mi cuenta'}</span>
               </DoodleButton>
               <DoodleButton variant={confirmDelete === 'account' ? 'coral' : 'paper'} size="sm" soundType="none" onClick={() => handleDelete('account')}>
                 <Trash2 className="w-4 h-4" /><span>{confirmDelete === 'account' ? 'Confirmar: eliminar mi cuenta' : 'Eliminar mi cuenta'}</span>

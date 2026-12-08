@@ -124,6 +124,7 @@ export default function SosTriageModal({
   onSaveLog,
   initialTool = null,
   onOpenSupport,
+  onOpenPlan,
 }) {
   const { playPop, playClick, playSuccess } = useSensoryFeedback()
 
@@ -304,6 +305,22 @@ export default function SosTriageModal({
                     </button>
                   )}
 
+                  {onOpenPlan && (
+                    <button
+                      type="button"
+                      onClick={onOpenPlan}
+                      className="w-full min-h-11 text-left p-4 mb-4 bg-mint/35 border-2 border-ink rounded-2xl shadow-[3px_3px_0px_#1A1A1A] hover:bg-mint/55 transition-colors cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2"
+                    >
+                      <span className="flex items-center gap-2 font-doodle text-xl font-bold leading-tight">
+                        <HeartHandshake className="w-5 h-5 shrink-0" />
+                        Mi plan de calma
+                      </span>
+                      <span className="block text-xs font-semibold text-ink/80 mt-1">
+                        Tus señales, estrategias y personas de apoyo, en un toque.
+                      </span>
+                    </button>
+                  )}
+
                   <p className="text-sm font-semibold text-ink/85 mb-4">
                     ¿Qué está pasando en este momento? Elige la tarjeta que más se parezca a tu situación:
                   </p>
@@ -445,8 +462,12 @@ export default function SosTriageModal({
                 <div className="space-y-4">
                   <div className="space-y-3">
                     <h3 className="font-doodle text-3xl font-bold">
-                      ¿Cómo sientes la ansiedad después del ejercicio?
+                      ¿Cómo sientes la ansiedad después del ejercicio?{' '}
+                      <span aria-hidden="true" className="pop-in inline-block">🌿</span>
                     </h3>
+                    <p className="text-sm font-semibold text-ink/80">
+                      Te diste esta pausa, y eso ya cuenta. Sea cual sea el número, está bien.
+                    </p>
                     <AnxietyScale value={afterScore} onChange={setAfterScore} label="Ansiedad después del ejercicio, de 1 a 10" />
                   </div>
 
@@ -500,7 +521,7 @@ export default function SosTriageModal({
 
                   {demoMode && (
                     <p className="p-3 rounded-xl bg-sun/40 border-2 border-ink text-xs font-bold" role="status">
-                      Modo demo: esta pausa no se guarda en la bitácora ni cuenta en tus estadísticas.
+                      Modo presentación: esta pausa de prueba no se guarda en tu bitácora.
                     </p>
                   )}
 
@@ -523,7 +544,7 @@ export default function SosTriageModal({
                         {isSaving
                           ? 'Guardando…'
                           : demoMode
-                            ? 'Terminar demo sin guardar'
+                            ? 'Terminar la prueba sin guardar'
                             : 'Guardar en mi Bitácora'}
                       </span>
                     </DoodleButton>

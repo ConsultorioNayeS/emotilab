@@ -27,3 +27,33 @@ test('cada escenario tiene grafo íntegro y finales alcanzables', () => {
     assert.ok([...reachable].some((id) => scenario.nodes[id].isEnding))
   }
 })
+
+test('hay 10 escenarios con intro, práctica y fuente citada', () => {
+  assert.equal(SCENARIOS.length, 10)
+  const ids = new Set(SCENARIOS.map((s) => s.id))
+  assert.equal(ids.size, 10, 'ids duplicados')
+  for (const scenario of SCENARIOS) {
+    assert.ok(scenario.intro?.length > 20, `${scenario.id}: falta intro`)
+    assert.ok(scenario.practice?.length > 20, `${scenario.id}: falta práctica`)
+    assert.ok(scenario.source?.text?.length > 20, `${scenario.id}: falta texto de fuente`)
+    assert.ok(scenario.source?.label, `${scenario.id}: falta etiqueta de fuente`)
+    assert.match(scenario.source?.url || '', /^https:\/\//, `${scenario.id}: fuente sin enlace`)
+    assert.ok(scenario.title && scenario.tag && scenario.iconName, `${scenario.id}: faltan datos de tarjeta`)
+  }
+})
+
+test('cada escenario ofrece caminos cuidados y caminos que cuestan, sin puntajes', () => {
+  for (const scenario of SCENARIOS) {
+    const endings = Object.values(scenario.nodes).filter((n) => n.isEnding)
+    assert.ok(endings.length >= 3, `${scenario.id}: pocos finales`)
+    assert.ok(endings.some((n) => n.outcomeType === 'optimal'), `${scenario.id}: sin camino que cuide`)
+    assert.ok(endings.some((n) => n.outcomeType === 'tense'), `${scenario.id}: sin camino que cueste`)
+    assert.ok(endings.some((n) => n.outcomeType === 'recovered'), `${scenario.id}: sin ruta de recuperación`)
+    for (const ending of endings) {
+      assert.ok(ending.takeaway?.length > 15, `${scenario.id}: final sin aprendizaje`)
+      assert.ok(!/\d+\s*(puntos|pts)/i.test(ending.summary + ending.takeaway), `${scenario.id}: lenguaje de puntaje`)
+    }
+    const start = scenario.nodes[scenario.startNode]
+    assert.ok(start.choices.length >= 2, `${scenario.id}: inicio sin decisiones reales`)
+  }
+})

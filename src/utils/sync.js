@@ -165,8 +165,8 @@ export async function deleteCloudContact(supabase, userId) {
 }
 
 export async function deleteAllCloudData(supabase, userId) {
-  ensure(await supabase.from('sos_logs').delete().eq('user_id', userId), 'borrar la bitácora de la nube')
-  ensure(await supabase.from('user_moods').delete().eq('user_id', userId), 'borrar el termómetro de la nube')
+  ensure(await supabase.from('sos_logs').delete().eq('user_id', userId), 'borrar la bitácora de tu cuenta')
+  ensure(await supabase.from('user_moods').delete().eq('user_id', userId), 'borrar el termómetro de tu cuenta')
   await deleteCloudContact(supabase, userId)
 }
 
@@ -175,8 +175,8 @@ export async function deleteAccount(supabase, userId) {
   const { error } = await supabase.rpc('delete_my_account')
   if (error) {
     throw new Error(
-      'Tus datos se borraron, pero la cuenta no pudo eliminarse automáticamente. ' +
-      'Revisa que supabase/schema.sql esté aplicado o pide la baja a la administradora.',
+      'Lo tuyo se borró, pero tu cuenta no pudo eliminarse sola. ' +
+      'Pide ayuda a la administradora de EmotiLab para terminar de borrarla.',
     )
   }
 }

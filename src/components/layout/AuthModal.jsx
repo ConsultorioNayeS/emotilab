@@ -48,7 +48,7 @@ export default function AuthModal({ isOpen, onClose, onOpenPrivacy, recoveryMode
     setErrorMsg('')
     setNotice('')
     if (mode === 'signup' && !consent) {
-      setErrorMsg('Para crear la cuenta, confirma que entiendes qué datos se sincronizarán.')
+      setErrorMsg('Para crear tu cuenta, marca la casilla que explica qué se guardará en ella.')
       return
     }
     setLoading(true)
@@ -68,7 +68,7 @@ export default function AuthModal({ isOpen, onClose, onOpenPrivacy, recoveryMode
           playSuccess()
           onClose()
         } else {
-          setNotice('Cuenta creada. Revisa tu correo y confirma tu cuenta para poder sincronizar. Puedes seguir usando EmotiLab sin cuenta mientras tanto.')
+          setNotice('¡Cuenta creada! Revisa tu correo y confirma tu cuenta. Mientras tanto puedes seguir usando EmotiLab sin cuenta, como siempre.')
           setMode('login')
         }
       } else if (mode === 'update') {
@@ -140,14 +140,12 @@ export default function AuthModal({ isOpen, onClose, onOpenPrivacy, recoveryMode
 
             <div className="p-5 overflow-y-auto space-y-4">
               <p className="text-xs font-semibold text-ink/80 leading-relaxed">
-                Opcional: solo si quieres sincronizar bitácora y termómetro entre dispositivos.
-                Sin cuenta, todo se guarda en este dispositivo y entras directo, sin Google.
+                Es opcional: solo sirve si quieres ver tu bitácora y tu termómetro también en otro celular o computadora. Sin cuenta, todo se guarda solo en tu celular y entras directo, sin Google.
               </p>
 
               {!isSupabaseConfigured ? (
                 <div className="p-4 rounded-xl bg-sun/35 border-2 border-ink text-xs font-semibold">
-                  La sincronización no está activada en esta versión. Puedes usar EmotiLab
-                  en este dispositivo sin problema.
+                  Las cuentas todavía no están activadas en esta versión. No pasa nada: puedes usar EmotiLab completo, y todo se guarda solo en tu celular.
                 </div>
               ) : (
                 <>
@@ -214,8 +212,7 @@ export default function AuthModal({ isOpen, onClose, onOpenPrivacy, recoveryMode
                       <label className="flex items-start gap-2 text-xs font-semibold leading-relaxed cursor-pointer">
                         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 w-4 h-4" />
                         <span>
-                          Entiendo que mi bitácora y termómetro se guardarán en mi cuenta para sincronizar,
-                          y que el contacto de confianza solo se subirá si yo lo autorizo.{' '}
+                          Entiendo que mi bitácora y mi termómetro se guardarán también en mi cuenta, y que mi contacto de confianza solo se guardará ahí si yo lo autorizo.{' '}
                           {onOpenPrivacy && (
                             <button type="button" onClick={onOpenPrivacy} className="underline font-extrabold cursor-pointer">
                               Ver privacidad
@@ -234,7 +231,7 @@ export default function AuthModal({ isOpen, onClose, onOpenPrivacy, recoveryMode
 
                     <DoodleButton type="submit" variant="mint" size="lg" disabled={loading} className="w-full">
                       {mode === 'login' ? <LogIn className="w-4 h-4" /> : mode === 'signup' ? <UserPlus className="w-4 h-4" /> : <KeyRound className="w-4 h-4" />}
-                      <span>{loading ? 'Conectando…' : mode === 'login' ? 'Entrar y sincronizar' : mode === 'signup' ? 'Crear mi cuenta' : mode === 'update' ? 'Guardar nueva contraseña' : 'Enviar enlace de recuperación'}</span>
+                      <span>{loading ? 'Conectando…' : mode === 'login' ? 'Entrar a mi cuenta' : mode === 'signup' ? 'Crear mi cuenta' : mode === 'update' ? 'Guardar nueva contraseña' : 'Enviar enlace de recuperación'}</span>
                     </DoodleButton>
                   </form>
 
@@ -255,7 +252,7 @@ export default function AuthModal({ isOpen, onClose, onOpenPrivacy, recoveryMode
 
               <button type="button" onClick={onClose}
                 className="w-full min-h-11 text-center text-xs font-bold text-ink/75 hover:text-ink underline cursor-pointer">
-                Seguir sin cuenta (solo en este dispositivo)
+                Seguir sin cuenta (todo queda en mi celular)
               </button>
             </div>
           </motion.div>

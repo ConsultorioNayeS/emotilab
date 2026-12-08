@@ -53,8 +53,8 @@ export default function SensoryToggle() {
             )
           })}
           <p className="text-[11px] font-semibold text-ink/70 leading-snug">
-            Puedes apagar cada uno por separado. El movimiento reducido de tu
-            dispositivo también se respeta.
+            Puedes apagar cada uno por separado. Si tu celular ya pide menos
+            movimiento, EmotiLab también lo respeta.
           </p>
         </div>
       )}

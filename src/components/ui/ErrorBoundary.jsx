@@ -21,7 +21,7 @@ export default class ErrorBoundary extends Component {
         <section className="max-w-md w-full bg-white border-2 border-ink rounded-2xl shadow-[6px_6px_0px_#1A1A1A] p-6 space-y-4">
           <h1 className="font-doodle text-3xl font-bold">Algo se trabó en EmotiLab</h1>
           <p className="text-sm text-ink/80 leading-relaxed">
-            Tus datos guardados en este dispositivo no se borraron. Recarga la
+            Lo que tienes guardado en tu celular no se borró. Recarga la
             app para intentarlo de nuevo. Si necesitas ayuda urgente, llama a
             la Línea de la Vida: <strong>800 911 2000</strong>.
           </p>

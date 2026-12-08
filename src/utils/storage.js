@@ -207,16 +207,45 @@ export function removeScoped(scope, name) {
   }
 }
 
+// Datos personales locales de una identidad. Es exactamente lo que borra
+// el reinicio seguro de «Olvidé mi NIP» (ver resetScopeData).
+export const PERSONAL_SCOPE_NAMES = [
+  'logs', 'moods', 'trusted_contact',
+  'scenarios', 'scenario_progress',
+  // v26 «primero + rápidas»: todo local, separado por identidad.
+  'checkins', 'diary', 'sleep', 'coping_plan', 'wellness_prefs',
+  'exam_program', 'goals', 'capsules_read', 'reminders', 'pin',
+]
+
 export function clearScope(scope) {
-  const names = [
-    'logs', 'moods', 'trusted_contact', 'deleted_log_ids',
-    'scenarios', 'scenario_progress', 'guest_merge_dismissed',
-  ]
+  const names = [...PERSONAL_SCOPE_NAMES, 'deleted_log_ids', 'guest_merge_dismissed']
   names.forEach((name) => removeScoped(scope, name))
   if (scope === GUEST_SCOPE) {
     Object.values(LEGACY_KEYS).forEach((key) => {
       try { localStorage.removeItem(key) } catch { /* noop */ }
     })
+  }
+}
+
+// Reinicio seguro tras olvidar el NIP y el código de recuperación: borra el
+// PIN/código y los datos personales locales DE ESA identidad en este
+// dispositivo. No toca otras identidades, las preferencias sensoriales
+// (sonido/vibración/movimiento), la cuenta ni los datos en la nube.
+// Con cuenta, `tombstoneIds` conserva solo los ids de las pausas borradas
+// para que la sincronización no las resucite desde la nube (sin contenido).
+export function resetScopeData(scope, { tombstoneIds = [] } = {}) {
+  PERSONAL_SCOPE_NAMES.forEach((name) => removeScoped(scope, name))
+  if (scope === GUEST_SCOPE) {
+    Object.values(LEGACY_KEYS).forEach((key) => {
+      try { localStorage.removeItem(key) } catch { /* noop */ }
+    })
+    removeScoped(scope, 'deleted_log_ids')
+  } else if (tombstoneIds.length > 0) {
+    const previous = loadScoped(scope, 'deleted_log_ids', [], (v) =>
+      Array.isArray(v) ? v.map(String) : null)
+    saveScoped(scope, 'deleted_log_ids', [...new Set([...previous, ...tombstoneIds.map(String)])])
+  } else {
+    removeScoped(scope, 'deleted_log_ids')
   }
 }
 

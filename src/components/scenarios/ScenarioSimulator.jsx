@@ -6,6 +6,14 @@ import {
   Calendar,
   FileText,
   BookOpen,
+  MoonStar,
+  Smartphone,
+  Wallet,
+  Home,
+  Sparkles,
+  Coffee,
+  HeartCrack,
+  ShieldCheck,
   ArrowLeft,
   RotateCcw,
   CheckCircle2,
@@ -28,6 +36,13 @@ const ICONS_MAP = {
   Calendar,
   FileText,
   BookOpen,
+  MoonStar,
+  Smartphone,
+  Wallet,
+  Home,
+  Sparkles,
+  Coffee,
+  HeartCrack,
 }
 
 const OUTCOME_STYLES = {
@@ -54,6 +69,7 @@ export default function ScenarioSimulator({
   onCompletedChange,
   onOpenSos,
   onOpenSupport,
+  onOpenPlan,
 }) {
   const { playPop, playClick } = useSensoryFeedback()
   // App remonta este componente al cambiar de identidad (key por scope),
@@ -111,7 +127,7 @@ export default function ScenarioSimulator({
   if (!activeScenario) {
     return (
       <section className="space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div className="paper-strip rounded-2xl px-3 py-3 sm:px-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sun border-2 border-ink text-xs font-bold mb-2">
               <Compass className="w-3.5 h-3.5" />
@@ -125,9 +141,18 @@ export default function ScenarioSimulator({
             </p>
           </div>
 
-          <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-white border-2 border-ink self-start">
-            Explorados: {completedScenarios.length} / {SCENARIOS.length}
-          </span>
+          <div className="self-start w-full sm:w-52">
+            <span className="text-xs font-bold px-3 py-1.5 rounded-xl bg-white border-2 border-ink inline-block">
+              Explorados: {completedScenarios.length} / {SCENARIOS.length} 🌿
+            </span>
+            <div className="mt-2 h-3.5 rounded-full border-2 border-ink bg-white overflow-hidden" role="progressbar"
+              aria-valuenow={completedScenarios.length} aria-valuemin={0} aria-valuemax={SCENARIOS.length}
+              aria-label="Escenarios explorados">
+              <motion.div className="h-full bg-sun progress-alive rounded-full" initial={false}
+                animate={{ width: `${(completedScenarios.length / SCENARIOS.length) * 100}%` }}
+                transition={{ type: 'spring', stiffness: 160, damping: 22 }} />
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -141,8 +166,11 @@ export default function ScenarioSimulator({
                 key={sc.id}
                 type="button"
                 onClick={() => startScenario(sc)}
-                whileHover={{ y: -3, rotate: 0 }}
-                whileTap={{ x: 2, y: 2 }}
+                initial={{ opacity: 0, y: 18, rotate: 0 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: Math.min(idx, 9) * 0.06, type: 'spring', stiffness: 260, damping: 24 }}
+                whileHover={{ y: -4, rotate: 0, scale: 1.015 }}
+                whileTap={{ x: 2, y: 2, scale: 0.98 }}
                 className={`
                   text-left p-5 bg-white border-2 border-ink rounded-2xl
                   shadow-[4px_4px_0px_#1A1A1A] active:shadow-none
@@ -152,7 +180,7 @@ export default function ScenarioSimulator({
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-sun/70 border-2 border-ink flex items-center justify-center">
+                    <div className="doodle-breathe w-10 h-10 rounded-xl bg-sun/70 border-2 border-ink flex items-center justify-center">
                       <Icon className="w-5 h-5 text-ink" />
                     </div>
                     {isDone && (
@@ -171,6 +199,9 @@ export default function ScenarioSimulator({
                   </h3>
                 </div>
 
+                {sc.intro && (
+                  <p className="text-xs text-ink/80 leading-relaxed mb-3">{sc.intro}</p>
+                )}
                 <span className="text-xs font-bold underline decoration-2">
                   Entrar a la historieta →
                 </span>
@@ -207,7 +238,12 @@ export default function ScenarioSimulator({
           <span>Volver a todos los escenarios</span>
         </button>
 
-        <div className={`p-6 rounded-2xl border-2 border-ink shadow-[5px_5px_0px_#1A1A1A] ${style.bg}`}>
+        <div className={`relative overflow-hidden p-6 rounded-2xl border-2 border-ink shadow-[5px_5px_0px_#1A1A1A] ${style.bg}`}>
+          <span aria-hidden="true" className="pointer-events-none absolute right-6 top-4 flex gap-2 text-lg">
+            <span className="celebration-sparkle inline-block">✨</span>
+            <span className="celebration-sparkle inline-block" style={{ animationDelay: '0.15s' }}>🌸</span>
+            <span className="celebration-sparkle inline-block" style={{ animationDelay: '0.3s' }}>✨</span>
+          </span>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border-2 border-ink text-xs font-extrabold mb-3">
             <OutcomeIcon className="w-4 h-4" />
             <span>{node.badge}</span>
@@ -221,17 +257,17 @@ export default function ScenarioSimulator({
           </p>
 
           <div className="grid grid-cols-3 gap-2.5 mb-5">
-            <div className="p-3 rounded-xl bg-white border-2 border-ink text-center">
+            <div className="pop-in p-3 rounded-xl bg-white border-2 border-ink text-center">
               <Heart className="w-4 h-4 mx-auto mb-1" />
               <span className="text-[11px] font-bold text-ink/75 block">Calma</span>
               <span className="font-doodle text-xl font-bold">{Number(node.impact.calma) > 0 ? 'Se cuidó' : Number(node.impact.calma) < 0 ? 'Costó' : 'Igual'}</span>
             </div>
-            <div className="p-3 rounded-xl bg-white border-2 border-ink text-center">
+            <div className="pop-in p-3 rounded-xl bg-white border-2 border-ink text-center">
               <MessageCircle className="w-4 h-4 mx-auto mb-1" />
               <span className="text-[11px] font-bold text-ink/75 block">Vínculo</span>
               <span className="font-doodle text-xl font-bold">{Number(node.impact.comunicacion) > 0 ? 'Se cuidó' : Number(node.impact.comunicacion) < 0 ? 'Costó' : 'Igual'}</span>
             </div>
-            <div className="p-3 rounded-xl bg-white border-2 border-ink text-center">
+            <div className="pop-in p-3 rounded-xl bg-white border-2 border-ink text-center">
               <BatteryCharging className="w-4 h-4 mx-auto mb-1" />
               <span className="text-[11px] font-bold text-ink/75 block">Energía</span>
               <span className="font-doodle text-xl font-bold">{Number(node.impact.energia) > 0 ? 'Se cuidó' : Number(node.impact.energia) < 0 ? 'Costó' : 'Igual'}</span>
@@ -241,11 +277,25 @@ export default function ScenarioSimulator({
           <div className="p-4 rounded-xl bg-white border-2 border-dashed border-ink text-sm font-semibold">
             💡 <strong>Aprendizaje clave:</strong> {node.takeaway}
           </div>
+          {activeScenario.practice && (
+            <div className="p-4 rounded-xl bg-mint/30 border-2 border-ink text-sm font-semibold mt-3">
+              🌱 <strong>Para llevar a tu semana:</strong> {activeScenario.practice}
+            </div>
+          )}
+          {activeScenario.source && (
+            <p className="text-xs font-semibold text-ink/80 leading-relaxed mt-3">
+              📚 Para saber más: {activeScenario.source.text}{' '}
+              <a href={activeScenario.source.url} target="_blank" rel="noreferrer"
+                className="underline font-extrabold">
+                {activeScenario.source.label}
+              </a>
+            </p>
+          )}
         </div>
 
-        <p className="text-xs font-semibold text-ink/80">
+        <p className="text-xs font-semibold text-ink/80"><span className="clean-line">
           Si esta historia te activó malestar, puedes pausar y pedir apoyo. No es un examen.
-        </p>
+        </span></p>
         <div className="flex flex-wrap gap-3">
           {onOpenSos && (
             <DoodleButton variant="coral" onClick={onOpenSos}>
@@ -255,6 +305,11 @@ export default function ScenarioSimulator({
           {onOpenSupport && (
             <DoodleButton variant="paper" onClick={onOpenSupport}>
               <HeartHandshake className="w-4 h-4" /><span>Red de apoyo</span>
+            </DoodleButton>
+          )}
+          {onOpenPlan && (
+            <DoodleButton variant="mint" onClick={onOpenPlan}>
+              <ShieldCheck className="w-4 h-4" /><span>Mi plan de calma</span>
             </DoodleButton>
           )}
           <DoodleButton variant="sun" onClick={handleRestartScenario}>
@@ -312,7 +367,7 @@ export default function ScenarioSimulator({
           {node.story}
         </p>
 
-        <div className="inline-block px-4 py-2.5 rounded-2xl bg-paper-alt border-2 border-dashed border-ink font-doodle text-xl font-bold">
+        <div className="pop-in inline-block px-4 py-2.5 rounded-2xl bg-paper-alt border-2 border-dashed border-ink font-doodle text-xl font-bold">
           💭 {node.thoughtBubble}
         </div>
       </div>
@@ -327,8 +382,11 @@ export default function ScenarioSimulator({
             key={choice.label}
             type="button"
             onClick={() => handleChoose(choice)}
-            whileHover={{ x: 3 }}
-            whileTap={{ x: 2, y: 2 }}
+            initial={{ opacity: 0, x: -14 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: idx * 0.08, type: 'spring', stiffness: 300, damping: 26 }}
+            whileHover={{ x: 4, scale: 1.01 }}
+            whileTap={{ x: 2, y: 2, scale: 0.98 }}
             className="
               w-full text-left p-4 rounded-2xl bg-white border-2 border-ink
               shadow-[3px_3px_0px_#1A1A1A] active:shadow-none

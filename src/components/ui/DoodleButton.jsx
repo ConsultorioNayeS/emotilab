@@ -51,8 +51,8 @@ export default function DoodleButton({
       onClick={handleClick}
       initial={false}
       animate={{ rotate: baseRotate }}
-      whileHover={disabled ? {} : { rotate: 0, y: -1 }}
-      whileTap={disabled ? {} : { x: 3, y: 3, rotate: baseRotate }}
+      whileHover={disabled ? {} : { rotate: 0, y: -2, scale: 1.02 }}
+      whileTap={disabled ? {} : { x: 3, y: 3, rotate: baseRotate, scale: 0.97 }}
       transition={{ type: 'spring', stiffness: 500, damping: 25 }}
       className={`
         inline-flex items-center justify-center gap-2

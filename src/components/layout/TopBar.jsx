@@ -75,7 +75,7 @@ export default function TopBar({
                 onOpenAuth()
               }}
               whileTap={{ x: 2, y: 2 }}
-              title="Opcional: sincronizar con correo entre dispositivos"
+              title="Opcional: tu cuenta con correo, para ver tu bitácora en otro celular"
               className="
                 min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl border-2 border-ink
                 bg-white hover:bg-paper-alt text-xs font-bold cursor-pointer select-none
@@ -83,13 +83,13 @@ export default function TopBar({
               "
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>{syncStatus === 'error' ? 'Reintentar sync' : 'Sincronizar'}</span>
+              <span>{syncStatus === 'error' ? 'Reintentar' : 'Mi cuenta'}</span>
             </motion.button>
           ) : (
             <span className="min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl border-2 border-dashed border-ink bg-white text-xs font-bold">
               <Cloud className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Solo en este dispositivo</span>
-              <span className="sm:hidden">Local</span>
+              <span className="hidden sm:inline">Solo en tu celular</span>
+              <span className="sm:hidden">En tu celular</span>
             </span>
           )}
 
@@ -101,7 +101,7 @@ export default function TopBar({
             }}
             whileTap={{ x: 2, y: 2 }}
             aria-pressed={demoMode}
-            title="Acelera los ejercicios a 5-8 segundos para exponer en clase. Las demos no se guardan en la bitácora."
+            title="Acelera los ejercicios a 5-8 segundos para exponer en clase. Lo que pruebes así no se guarda en tu bitácora."
             className={`
               min-h-11 inline-flex items-center gap-1.5 px-3 rounded-xl border-2 border-ink
               text-xs font-bold cursor-pointer select-none transition-colors
@@ -111,9 +111,9 @@ export default function TopBar({
           >
             <Zap className={`w-3.5 h-3.5 ${demoMode ? 'fill-ink' : ''}`} />
             <span className="hidden sm:inline">
-              {demoMode ? 'Demo ON (5s)' : 'Modo Demo'}
+              {demoMode ? 'Presentación (5 s)' : 'Modo presentación'}
             </span>
-            <span className="sm:hidden">{demoMode ? '5s' : 'Demo'}</span>
+            <span className="sm:hidden">{demoMode ? '5 s' : 'Presentar'}</span>
           </motion.button>
 
           <SensoryToggle />

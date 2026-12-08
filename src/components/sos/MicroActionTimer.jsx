@@ -88,7 +88,7 @@ export default function MicroActionTimer({ demoMode, onComplete }) {
       <div className="p-5 rounded-2xl bg-white border-2 border-ink shadow-[4px_4px_0px_#1A1A1A] text-center">
         <div className="inline-flex items-center gap-1.5 text-xs font-bold text-ink/70 mb-1">
           <Timer className="w-4 h-4" />
-          <span>{demoMode ? 'Micro-bloque Demo (7s)' : 'Micro-bloque de 2 minutos'}</span>
+          <span>{demoMode ? 'Micro-bloque de prueba (7 s)' : 'Micro-bloque de 2 minutos'}</span>
         </div>
 
         {noTimer ? (

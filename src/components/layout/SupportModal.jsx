@@ -76,7 +76,7 @@ export default function SupportModal({ isOpen, onClose, user, storageScope = 'gu
             setContactPhone(cloud.phone)
             setSaveInCloud(true)
           }
-        } catch (err) {
+        } catch {
           if (!cancelled) setError(err.message)
         }
       }
@@ -95,7 +95,7 @@ export default function SupportModal({ isOpen, onClose, user, storageScope = 'gu
       return
     }
     if (!saveScoped(storageScope, 'trusted_contact', contact)) {
-      setError('No se pudo guardar en este dispositivo. Revisa el espacio o el modo privado.')
+      setError('No se pudo guardar aquí. Puede que ya no haya espacio o que estés en una ventana privada.')
       return
     }
     try {
@@ -105,9 +105,9 @@ export default function SupportModal({ isOpen, onClose, user, storageScope = 'gu
         else await deleteCloudContact(supabase, user.id)
       }
       playSuccess()
-      setNotice(saveInCloud && user ? 'Contacto guardado en este dispositivo y en tu cuenta.' : 'Contacto guardado solo en este dispositivo.')
-    } catch (err) {
-      setError(`Se guardó en este dispositivo, pero no en tu cuenta. ${err.message}`)
+      setNotice(saveInCloud && user ? 'Contacto guardado en tu celular y también en tu cuenta.' : 'Contacto guardado solo en tu celular.')
+    } catch {
+      setError('Se guardó en tu celular, pero no en tu cuenta. Revisa tu conexión e inténtalo otra vez.')
     }
   }
 
@@ -122,9 +122,9 @@ export default function SupportModal({ isOpen, onClose, user, storageScope = 'gu
         const supabase = await getSupabase()
         await deleteCloudContact(supabase, user.id)
       }
-      setNotice('Contacto borrado de este dispositivo y de tu cuenta.')
-    } catch (err) {
-      setError(`Se borró de este dispositivo, pero no de tu cuenta. ${err.message}`)
+      setNotice('Contacto borrado de tu celular y de tu cuenta.')
+    } catch {
+      setError('Se borró de tu celular, pero no de tu cuenta. Revisa tu conexión e inténtalo otra vez.')
     }
   }
 
@@ -192,7 +192,7 @@ export default function SupportModal({ isOpen, onClose, user, storageScope = 'gu
                   <h3 className="font-doodle text-xl font-bold">Mi contacto de confianza</h3>
                 </div>
                 <p className="text-xs text-ink/75 leading-relaxed">
-                  Se guarda en este dispositivo, separado por cuenta. Solo se sube a tu cuenta
+                  Se guarda solo en tu celular, en tu propio espacio. Solo se guarda también en tu cuenta
                   si marcas la casilla. Al abrir WhatsApp, Meta recibirá el número y el mensaje listo para enviar.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -215,7 +215,7 @@ export default function SupportModal({ isOpen, onClose, user, storageScope = 'gu
                 {user && isSupabaseConfigured && (
                   <label className="flex items-start gap-2 text-xs font-bold cursor-pointer">
                     <input type="checkbox" checked={saveInCloud} onChange={(e) => setSaveInCloud(e.target.checked)} className="mt-0.5 w-4 h-4" />
-                    <span>Guardar también en mi cuenta para usarlo en otros dispositivos</span>
+                    <span>Guardarlo también en mi cuenta, para verlo en otro celular o computadora</span>
                   </label>
                 )}
 
