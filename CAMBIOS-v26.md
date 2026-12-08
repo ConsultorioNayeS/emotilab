@@ -162,3 +162,9 @@ A petición de la usuaria, sobre el paquete anterior:
   vieja, compartir el enlace con `?v=2` al final fuerza la nueva.
 
 - Reintento de publicación: el primer despliegue de esta mejora falló en el paso final de GitHub Pages pese a compilar bien.
+
+- Portada simplificada a petición de la autora: solo el logo de EmotiLab
+  grande y centrado, y debajo «Creado por Psic. Nayely M. Stamatio
+  Contreras» sobre franja blanca limpia. Título y descripción de la
+  vista previa se conservan. Si WhatsApp muestra la anterior por caché,
+  compartir con `?v=3` al final fuerza la nueva.
