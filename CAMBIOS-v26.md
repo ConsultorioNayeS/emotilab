@@ -168,3 +168,11 @@ A petición de la usuaria, sobre el paquete anterior:
   Contreras» sobre franja blanca limpia. Título y descripción de la
   vista previa se conservan. Si WhatsApp muestra la anterior por caché,
   compartir con `?v=3` al final fuerza la nueva.
+
+- Corrección de encuadre: en WhatsApp la vista previa se muestra como
+  miniatura cuadrada y la portada 1200×630 se recortaba, cortando el
+  nombre. La imagen ahora es cuadrada (1200×1200): solo el logo grande
+  centrado arriba y, abajo dentro de la misma imagen, «Creado por /
+  Psic. Nayely M. Stamatio Contreras» completo sobre franja blanca, sin
+  cortarse en la miniatura. Si WhatsApp muestra la anterior por caché,
+  compartir con `?v=4` al final fuerza la nueva.
