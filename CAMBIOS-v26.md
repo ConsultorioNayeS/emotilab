@@ -160,3 +160,5 @@ A petición de la usuaria, sobre el paquete anterior:
   con etiquetas completas para WhatsApp, Facebook, Telegram y X.
 - Nota: WhatsApp guarda la vista previa anterior un tiempo; si se ve la
   vieja, compartir el enlace con `?v=2` al final fuerza la nueva.
+
+- Reintento de publicación: el primer despliegue de esta mejora falló en el paso final de GitHub Pages pese a compilar bien.
